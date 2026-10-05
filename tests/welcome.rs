@@ -1,8 +1,10 @@
+mod common;
+
 use laravel::testing::MakesHttpRequests;
 
 #[tokio::test]
 async fn the_welcome_page_renders() {
-    app::create()
+    common::app()
         .get("/")
         .await
         .assert_ok()
@@ -14,7 +16,7 @@ async fn the_welcome_page_renders() {
 
 #[tokio::test]
 async fn unknown_pages_render_the_error_page() {
-    app::create()
+    common::app()
         .get("/missing")
         .await
         .assert_not_found()

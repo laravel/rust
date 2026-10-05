@@ -27,7 +27,7 @@ The binary is also the console: `cargo run -- route:list` (add `--json` or `-v`)
 | Path | |
 | --- | --- |
 | `Cargo.toml` | The project's name, in `[package]`. Its library is always named `app`, like PHP Laravel's `App` namespace, so code never mentions the project's name |
-| `src/app.rs` | Configures the application: config, packages' service providers, services, routing and middleware (`bootstrap/app.php`, `bootstrap/providers.php`). There's no `AppServiceProvider`: `with_services` and `booted` do its job. `app::configure()` is the builder; `app::create()` builds it, for tests |
+| `src/app.rs` | Configures the application: config, packages' service providers, services, routing and middleware (`bootstrap/app.php`, `bootstrap/providers.php`). There's no `AppServiceProvider`: `with_services` and `booted` do its job. `app::configure()` is the builder, which `main` builds |
 | `src/routes/web.rs` | Web routes, with sessions and Inertia |
 | `src/routes/api.rs` | API routes, prefixed with `/api` and stateless |
 | `src/http/handlers/` | Handlers: async functions, in a module per resource (`users::index`, `users::show`), where PHP Laravel has controller classes (`app/Http/Controllers`) |
@@ -37,6 +37,7 @@ The binary is also the console: `cargo run -- route:list` (add `--json` or `-v`)
 | `public/` | Static files, served as-is |
 | `storage/framework/sessions/` | Session files, with the default `file` driver |
 | `tests/` | Tests that send requests to the application |
+| `tests/common/mod.rs` | What every test shares (`phpunit.xml`, `TestCase`): `common::app()`, the application with an environment of its own, so tests never read `.env` or the shell's variables |
 
 ## Features
 
@@ -229,7 +230,7 @@ let context = Context::current().expect("handling a request");
 tokio::spawn(context.scope(async { laravel::route(home, ()) }));
 
 // In tests, run helpers without a request: URLs start with APP_URL.
-let team = app::create().scope(current_team()).await;
+let team = common::app().scope(current_team()).await;
 ```
 
 ### Cookies
@@ -335,11 +336,13 @@ fn share(&self, request: &Request) -> Props {
 ### Testing
 
 ```rust
+mod common;
+
 use laravel::testing::MakesHttpRequests;
 
 #[tokio::test]
 async fn users_can_be_created() {
-    let app = app::create();
+    let app = common::app();
 
     app.get("/").await.assert_ok().assert_see("Welcome");
     app.post("/users").json(&json!({ "name": "Taylor" })).await.assert_redirect_to_route(users::show, 1);
