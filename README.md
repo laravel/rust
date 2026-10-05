@@ -27,7 +27,7 @@ The binary is also the console: `cargo run -- route:list` (add `--json` or `-v`)
 | Path | |
 | --- | --- |
 | `Cargo.toml` | The project's name, in `[package]`. Its library is always named `app`, like PHP Laravel's `App` namespace, so code never mentions the project's name |
-| `src/app.rs` | Configures the application: config, packages' service providers, services, routing and middleware (`bootstrap/app.php`, `bootstrap/providers.php`). There's no `AppServiceProvider`: `with_services` and `booted` do its job. `app::configure()` is the builder, which `main` builds |
+| `src/app.rs` | Configures the application: config, packages' service providers, services, routing and middleware (`bootstrap/app.php`, `bootstrap/providers.php`). There's no `AppServiceProvider`: `with_services` and `booted` do its job. `app::configure()` is the builder, which `main` builds; `app::create()` builds it from your `.env` and environment, for serving it from code of your own, never for tests |
 | `src/routes/web.rs` | Web routes, with sessions and Inertia |
 | `src/routes/api.rs` | API routes, prefixed with `/api` and stateless |
 | `src/http/handlers/` | Handlers: async functions, in a module per resource (`users::index`, `users::show`), where PHP Laravel has controller classes (`app/Http/Controllers`) |
