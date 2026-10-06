@@ -5,7 +5,7 @@ use laravel::config::Env;
 use laravel::crypt::{Cipher, Encrypter};
 use laravel::foundation::ApplicationBuilder;
 
-/// Create a fresh application with isolated configuration and in-memory sessions...
+/// Create a fresh application with isolated configuration and in-memory sessions and cache...
 pub fn create() -> Application {
     configure().create()
 }
@@ -19,5 +19,6 @@ pub fn configure() -> ApplicationBuilder {
         ("APP_KEY", key.as_str()),
         ("APP_BASE_PATH", env!("CARGO_MANIFEST_DIR")),
         ("SESSION_DRIVER", "array"),
+        ("CACHE_STORE", "array"),
     ]))
 }
