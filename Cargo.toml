@@ -4,16 +4,15 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-# Code refers to the application as `app`, whatever the project is called,
-# like PHP Laravel's `App` namespace: renaming the project only changes `[package]`.
+# Keep `app` as the library name when renaming the package.
 [lib]
 name = "app"
 
 [dependencies]
-laravel-omega = { path = "../laravel-omega" }
-laravel-omega-package = { path = "../laravel-omega-package" }
+laravel-omega = { path = "../omega-framework" }
+laravel-omega-package = { path = "../omega-package" }
 serde = { version = "1", features = ["derive"] }
+tracing = "0.1"
 
 [dev-dependencies]
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
