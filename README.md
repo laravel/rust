@@ -12,12 +12,11 @@ From this directory:
 cp .env.example .env
 cargo run -- key:generate
 npm install
-cargo install watchexec-cli --locked
 ```
 
 `key:generate` sets `APP_KEY`, which encrypts cookies and sessions. Keep `.env` out of source control.
 
-The npm scripts use the project-local Vite Plus CLI. [Watchexec](https://github.com/watchexec/watchexec) is a separate development executable installed once per machine, not a Cargo dependency of the application. You can also install it using a [prebuilt binary or package manager](https://github.com/watchexec/watchexec#installation).
+The npm scripts use project-local Vite Plus, Nodemon and concurrently, all installed by `npm install`. No global development tools are needed beyond Rust and Node.js.
 
 Start the application and Vite Plus together:
 
@@ -27,7 +26,7 @@ npm run dev
 
 The application serves on port 8000 and Vite Plus on port 5173. Output has colored `server` and `vite` prefixes; Ctrl+C stops both processes.
 
-Watchexec rebuilds and restarts the application when files under `src/`, `Cargo.toml`, `Cargo.lock` or `.env` change, including the Git-ignored `.env`. Changes to logs, sessions and build output do not trigger restarts. The server stops before recompiling, so it is briefly unavailable during a build. Compilation errors appear in the terminal; the watcher stays running and retries when you save a correction. Environment changes reload startup configuration without requiring a Rust rebuild unless other inputs changed. Variables inherited from your shell still take precedence over `.env`.
+Nodemon rebuilds and restarts the application when Rust source under `src/`, `Cargo.toml`, `Cargo.lock` or `.env` changes, including the Git-ignored `.env`. Changes to logs, sessions and build output do not trigger restarts. The server stops before recompiling, so it is briefly unavailable during a build. Compilation errors appear in the terminal; the watcher stays running and retries when you save a correction. Environment changes reload startup configuration without requiring a Rust rebuild unless other inputs changed. Variables inherited from your shell still take precedence over `.env`.
 
 To run either process separately, use `npm run dev:server` or `npm run dev:vite`. Plain `cargo run` still starts the application without watching for changes.
 
