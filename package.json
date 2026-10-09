@@ -2,7 +2,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vp dev",
+        "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"npm run dev:server\" \"npm run dev:vite\"",
+        "dev:server": "watchexec --restart --debounce 300ms --stop-timeout 25s --no-vcs-ignore -w src -w Cargo.toml -w Cargo.lock -w .env -- cargo run",
+        "dev:vite": "vp dev",
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
@@ -25,6 +27,7 @@
     },
     "devDependencies": {
         "@types/node": "^22.13.5",
+        "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
         "vite-plus": "1.0.0"
     },
