@@ -103,7 +103,7 @@ Use `#[laravel::test]` for unit and application tests. Add an `app: Application`
 
 ## Scheduled Tasks
 
-Define scheduled tasks in the `schedule` function in `src/console/mod.rs`, connected by `with_schedule` in `src/app.rs`. The starter schedules `inspire` hourly. Replace it with your application's commands or async callbacks:
+Define scheduled tasks in the `schedule` function in `src/console/mod.rs`, connected by `with_schedule` in `src/app.rs`. The starter schedules `inspire` hourly. All schedules and time windows use UTC, with no application or per-task timezone option. Replace the example with your application's commands or async callbacks:
 
 ```rust
 pub(crate) fn schedule(schedule: &mut laravel::schedule::Schedule, _: &laravel::config::Config) {
