@@ -53,7 +53,7 @@ See [deployment setup](../omega-framework/docs/installation.md#running-in-produc
 | --- | --- |
 | `src/main.rs` | Runs the application's console and server |
 | `src/app.rs` | Configures packages, services, routes, middleware and error handling |
-| `src/console/` | Application commands registered from `src/app.rs` |
+| `src/console/` | Application commands and scheduled tasks registered from `src/app.rs` |
 | `src/events/mod.rs` | Application event structs, grouped here or split into modules |
 | `src/listeners/mod.rs` | Tagged event listeners, grouped here or split into modules |
 | `src/config/` | Application configuration, including CORS settings |
@@ -100,3 +100,24 @@ The `inspire` command in `src/console/inspire.rs` uses the package's `Quotes` se
 `npm run check` checks frontend formatting, lint rules and TypeScript types. Use `npm run check:fix` to format files and apply lint fixes.
 
 Use `#[laravel::test]` for unit and application tests. Add an `app: Application` argument to get a fresh, booted application and use its helpers directly. Without arguments, it runs a plain sync or async unit test. Application tests use `src/testing.rs`, with a fresh encryption key and in-memory sessions, independently of `.env`. See [Testing](../omega-framework/docs/testing.md) for examples and custom configuration.
+
+## Scheduled Tasks
+
+Define scheduled tasks in the `schedule` function in `src/console/mod.rs`, connected by `with_schedule` in `src/app.rs`. The starter schedules `inspire` hourly. Replace it with your application's commands or async callbacks:
+
+```rust
+pub(crate) fn schedule(schedule: &mut laravel::schedule::Schedule, _: &laravel::config::Config) {
+    schedule.command("inspire").hourly();
+    schedule.call(|| async { tracing::info!("heartbeat"); }).name("heartbeat").every_five_minutes();
+}
+```
+
+Inspect definitions with `cargo run -- schedule:list` (or `--json`), run due tasks with `cargo run -- schedule:run`, and use `cargo run -- schedule:work` to invoke the scheduler at each minute boundary locally. All work runs sequentially in the foreground; process output is discarded unless directed to a file. Callbacks can dispatch durable queued jobs once your application has a queue integration. In-process background tasks are not a substitute: console invocations do not wait for them before exiting.
+
+In production, add one cron entry using the deployed binary, not Cargo:
+
+```cron
+* * * * * cd /path/to/app && ./target/release/laravel-omega-skeleton schedule:run >> /dev/null 2>&1
+```
+
+There is no overlap or multi-server protection yet. Run cron on one scheduler host and avoid concurrent invocations when tasks must not overlap. See [Task Scheduling](../omega-framework/docs/scheduling.md).
