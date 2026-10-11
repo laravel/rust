@@ -1,10 +1,9 @@
-//! Named database connections.
-
 use laravel::config::Env;
 use laravel::config::database::{ConnectionConfig, Database};
 
 pub fn config(env: &Env) -> Database {
     let mut database = Database::default();
+
     database.default = env.get("DB_CONNECTION").unwrap_or(database.default);
 
     database.connections.insert(
