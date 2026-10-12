@@ -16,7 +16,7 @@ pub fn configure() -> ApplicationBuilder {
         ("APP_DEBUG", "true"),
         ("APP_KEY", key.as_str()),
         ("APP_BASE_PATH", env!("CARGO_MANIFEST_DIR")),
-        ("SESSION_DRIVER", "array"),
-        ("CACHE_STORE", "array"),
+        ("SESSION_DRIVER", "memory"),
+        ("CACHE_STORE", "memory"),
     ]))
 }
