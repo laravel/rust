@@ -10,7 +10,9 @@ pub fn config(env: &Env) -> Database {
         "sqlite",
         ConnectionConfig::new("sqlite://storage/app/database.sqlite?mode=rwc"),
     );
+
     database.add_connection("mysql", ConnectionConfig::new("mysql://root@127.0.0.1/laravel"));
+
     database.add_connection(
         "postgres",
         ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
