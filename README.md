@@ -74,6 +74,8 @@ Database settings live in `src/config/database.rs`. SQLite, MySQL/MariaDB and Po
 
 The default SQLite file is `storage/app/database.sqlite`, relative to the application base path. It is created on first database use, not at application boot or by non-database commands. MySQL and PostgreSQL defaults target a local `laravel` database; create that database and configure credentials before using either. Unused connections never open. Add more named definitions directly in the config file; see the [database guide](../omega-framework/docs/database.md) for advanced connection settings, raw queries, read/write routing and transactions.
 
+Cache settings live in `src/config/cache.rs`, with named `array`, `database` and `null` stores. `CACHE_STORE` selects the default, `array`, which keeps values in the application's memory and needs no setup. The `database` store uses the default connection and a `cache` table, or `DB_CACHE_CONNECTION` and `DB_CACHE_TABLE`; create the table from the schema in the [cache guide](../omega-framework/docs/cache.md#the-database-cache-table) before switching to it. Tests always use the `array` store.
+
 Add other [config files](../omega-framework/docs/configuration.md#config-files) when `.env` and the defaults aren't enough. Register services directly in `src/app.rs`, or group them into [providers](../omega-framework/docs/providers.md) as the application grows.
 
 ## Events
