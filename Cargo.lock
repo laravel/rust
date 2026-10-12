@@ -258,6 +258,7 @@ dependencies = [
  "num-bigint 0.4.8",
  "num-integer",
  "num-traits",
+ "serde",
 ]
 
 [[package]]
@@ -1564,6 +1565,7 @@ dependencies = [
  "async-stream",
  "axum",
  "base64 0.23.1",
+ "bigdecimal",
  "bytes",
  "cbc",
  "chrono",
