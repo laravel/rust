@@ -7,6 +7,7 @@ pub fn config(env: &Env) -> Cache {
     cache.add_store("memory", StoreConfig::Memory);
     cache.add_store("database", DatabaseStore::from_env(env));
     cache.add_store("null", StoreConfig::Null);
+    cache.add_store("failover", StoreConfig::failover(["database", "memory"]));
 
     cache
 }
