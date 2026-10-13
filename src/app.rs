@@ -1,4 +1,4 @@
-use laravel::foundation::ApplicationBuilder;
+use laravel::foundation::{ApplicationBuilder, register_packages};
 use laravel::{Application, inertia};
 
 use crate::http::middleware::HandleInertiaRequests;
@@ -6,12 +6,10 @@ use crate::{config, console, routes};
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_discovered_providers(register_packages!())
         .with_config(config::configure)
         .with_commands(console::commands)
         .with_schedule(console::schedule)
-        .with_providers(|providers| {
-            providers.add(laravel_omega_package::InspireServiceProvider);
-        })
         .with_routing(|routing, _| {
             routing
                 .web(routes::web::routes)

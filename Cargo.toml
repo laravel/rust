@@ -4,9 +4,15 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[package.metadata.laravel]
+dont-discover = []
+
 # Keep `app` as the library name when renaming the package.
 [lib]
 name = "app"
+
+[build-dependencies]
+laravel-omega-build = { path = "../omega-framework/build" }
 
 [dependencies]
 laravel-omega = { path = "../omega-framework" }
