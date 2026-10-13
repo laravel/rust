@@ -4,10 +4,10 @@ use laravel::inertia::{self, Props, props};
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
-    fn share(&self, _request: &Request) -> Props {
-        props! {
+    async fn share(&self, _request: &Request) -> laravel::Result<Props> {
+        Ok(props! {
             "name" => laravel::config().app.name.clone(),
-        }
+        })
     }
 
     fn error_page(&self) -> Option<&str> {
