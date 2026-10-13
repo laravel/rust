@@ -1,5 +1,5 @@
 use laravel::config::Env;
-use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::database::{ConnectionConfig, Database, Source};
 
 pub fn config(env: &Env) -> Database {
     let mut database = Database::default();
@@ -24,7 +24,7 @@ pub fn config(env: &Env) -> Database {
             .entry(database.default.clone())
             .or_insert_with(|| ConnectionConfig::new(url.clone()));
 
-        connection.url = url;
+        connection.source = Source::Url(url);
     }
 
     database
