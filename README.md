@@ -105,7 +105,7 @@ The `inspire` command in `src/console/inspire.rs` uses the package's `Quotes` se
 
 `npm run check` checks frontend formatting, lint rules and TypeScript types. Use `npm run check:fix` to format files and apply lint fixes.
 
-Use `#[laravel::test]` for unit and application tests. Add an `app: Application` argument to get a fresh, booted application and use its helpers directly. Without arguments, it runs a plain sync or async unit test. Application tests use `src/testing.rs`, with a fresh encryption key and in-memory sessions, independently of `.env`. See [Testing](../omega-framework/docs/testing.md) for examples and custom configuration.
+Use `#[laravel::test]` for unit and application tests. Add an `app: Application` argument to get a fresh, booted application and use its helpers directly. Without arguments, it runs a plain sync or async unit test. Application tests use `src/testing.rs`, with a fresh encryption key and in-memory sessions, independently of `.env`. Services are built the first time they're used, so a test can swap one for a fake with `app.swap(..)` before making requests. See [Testing](../omega-framework/docs/testing.md) for examples, swapping services and custom configuration.
 
 ## Scheduled Tasks
 
