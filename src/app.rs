@@ -2,7 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::{LimitBody, LimitUploads};
 use laravel::{Application, inertia};
 
-use crate::http::middleware::HandleInertiaRequests;
+use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::{config, console, routes};
 
 pub fn configure() -> ApplicationBuilder {
@@ -25,7 +25,8 @@ pub fn configure() -> ApplicationBuilder {
                 .append(LimitUploads::megabytes(16));
 
             middleware.web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests));
+                web.append(inertia::middleware(HandleInertiaRequests))
+                    .append(example_middleware);
             });
         })
 }
