@@ -56,7 +56,7 @@ See [deployment setup](../omega-framework/docs/installation.md#running-in-produc
 | `src/console/` | Application commands and scheduled tasks registered from `src/app.rs` |
 | `src/events/mod.rs` | Application event structs, grouped here or split into modules |
 | `src/listeners/mod.rs` | Tagged event listeners, grouped here or split into modules |
-| `src/config/` | Application configuration, including CORS settings |
+| `src/config/` | Application configuration, including CORS settings and third-party credentials |
 | `src/testing.rs` | Creates isolated applications for tests |
 | `src/routes/web.rs` | Web routes, with sessions, cookies, CSRF protection and Inertia |
 | `src/routes/api.rs` | Stateless API routes, prefixed with `/api` |
@@ -75,6 +75,8 @@ Database settings live in `src/config/database.rs`. SQLite, MySQL/MariaDB and Po
 The default SQLite file is `storage/app/database.sqlite`, relative to the application base path. It is created on first database use, not at application boot or by non-database commands. MySQL and PostgreSQL defaults target a local `laravel` database; create that database and configure credentials before using either. Unused connections never open. Add more named definitions directly in the config file; see the [database guide](../omega-framework/docs/database.md) for advanced connection settings, raw queries, read/write routing and transactions.
 
 Cache settings live in `src/config/cache.rs`, with named `memory`, `database`, `null` and `failover` stores. The `failover` store uses the `database` store, and the `memory` store while the database is unavailable. `CACHE_STORE` selects the default, `memory`, which keeps values in the application's memory and needs no setup. The `database` store uses the default connection with a `cache` table for values and a `cache_locks` table for [locks](../omega-framework/docs/cache.md#atomic-locks); the `DB_CACHE_*` variables in `.env.example` change them. Create both tables from the schemas in the [cache guide](../omega-framework/docs/cache.md#the-database-cache-table) before switching to it.
+
+Third-party credentials live in `src/config/services.rs`, as [config sections](../omega-framework/docs/configuration.md#your-own-config-sections) for Postmark, Resend, Amazon SES and Slack. Each field names the variable it's read from, such as `POSTMARK_API_KEY`, and they're read when the application starts with nothing to register. Take one as a handler or service function argument, such as `Section<Ses>`, and add sections for your own services alongside them.
 
 `SESSION_DRIVER` selects where sessions are kept: `cookie` by default, `file`, or `database`. The `database` driver uses the default connection with a `sessions` table; `SESSION_CONNECTION` and `SESSION_TABLE` change them. Create the table from the schema in the [session guide](../omega-framework/docs/session.md#the-database-session-table) before switching to it. Tests always use the `memory` cache store and session driver.
 
