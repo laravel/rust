@@ -105,7 +105,7 @@ npm run build:ssr
 
 Run `cargo run -q -- inspire` to print a random quote without Cargo's build messages.
 
-The `inspire` command in `src/console/inspire.rs` uses the package's `Quotes` service through `Inject<Quotes>`. Register your own commands in `src/console/mod.rs`; `src/app.rs` connects them to the existing application bootstrap with `with_commands`. Framework, package and application commands appear together in `list` and use the same help and typed argument parsing. See [Console Commands](../omega-framework/docs/console.md) for arguments, options and command tests.
+The `inspire` command in `src/console/inspire.rs` is an async function marked with `#[command("inspire")]`, using the package's `Quotes` service through `Inject<Quotes>`. Add your own commands the same way, in a module declared in `src/console/mod.rs`; they're found automatically, with nothing to register. Framework, package and application commands appear together in `list` and use the same help and typed argument parsing. See [Console Commands](../omega-framework/docs/console.md) for arguments, options and command tests.
 
 `npm run check` checks frontend formatting, lint rules and TypeScript types. Use `npm run check:fix` to format files and apply lint fixes.
 
