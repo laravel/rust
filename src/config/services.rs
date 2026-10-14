@@ -1,5 +1,3 @@
-//! Credentials for third-party services.
-
 use laravel::config::Section;
 
 #[derive(Debug, Clone, Section)]
