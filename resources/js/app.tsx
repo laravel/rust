@@ -8,7 +8,6 @@ void createInertiaApp({
     },
 });
 
-// After the server restarts with new code, fetch fresh props rather than reloading the page.
 if (import.meta.env.DEV && typeof document !== 'undefined') {
     document.addEventListener('laravel:restarted', (event) => {
         event.preventDefault();
