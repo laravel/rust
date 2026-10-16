@@ -34,6 +34,8 @@ The [Laravel Vite plugin](https://github.com/laravel/vite-plugin) writes the dev
 
 To rename the application, change `[package] name` in `Cargo.toml`. Keep `[lib] name = "app"`, so imports remain the same.
 
+Your Laravel Omega applications share their compiled dependencies in `~/.cargo/build/laravel-omega`, as `.cargo/config.toml` sets, while each keeps its binaries in `target/`. A new application's first build then reuses what the others compiled, and each application takes megabytes instead of gigabytes. Builds of different applications take turns on the shared directory. Run `cargo clean` in any application to free the space, including what earlier framework versions and deleted applications left behind; each application rebuilds on its next run. In CI, set `CARGO_BUILD_BUILD_DIR=target/build` so a cache of `target/` keeps every artifact.
+
 ## Production
 
 Stop Vite, set `APP_ENV=production` and `APP_DEBUG=false`, then build and run:
