@@ -1,4 +1,2 @@
-# Laravel Omega apps share compiled dependencies here, so each new app builds in seconds
-# and takes megabytes instead of gigabytes. Final binaries still go to `target/`.
 [build]
 build-dir = "{cargo-cache-home}/build/laravel-omega"
