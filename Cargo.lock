@@ -1726,6 +1726,7 @@ dependencies = [
  "laravel-omega-package",
  "serde",
  "serde_json",
+ "thiserror",
  "tracing",
 ]
 
