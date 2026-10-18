@@ -4,8 +4,6 @@ use laravel::foundation::Inspiring;
 
 /// Display an inspiring quote.
 #[command("inspire")]
-async fn inspire(console: &mut Console, inspiring: Inject<Inspiring>) -> laravel::Result<()> {
-    console.info(inspiring.quote())?;
-
-    Ok(())
+async fn inspire(console: &mut Console, inspiring: Inject<Inspiring>) {
+    console.info(inspiring.quote());
 }

@@ -6,7 +6,7 @@ pub struct HandleInertiaRequests;
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, _request: &Request) -> laravel::Result<Props> {
         Ok(props! {
-            "name" => laravel::config().app.name.clone(),
+            name => laravel::config().app.name.clone(),
         })
     }
 
