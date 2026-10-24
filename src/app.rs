@@ -14,6 +14,8 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(laravel_omega_package::InspireServiceProvider);
         })
         .with_auth(|guards, _| {
+            // Once you have a login page, add `.redirect_guests_to(login)` so the `Authenticate`
+            // middleware sends guests there instead of answering 401 Unauthorized.
             guards.session::<Users>("web");
         })
         .with_routing(|routing, _| {
