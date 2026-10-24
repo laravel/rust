@@ -1,18 +1,15 @@
 // A field of points laid out on a grid that flows toward the camera. Each point
-// rides a ridged noise terrain shaped like a valley, and a hill rises under the
-// pointer. Everything derives from instance_index and time, so no buffers exist.
+// rides a ridged noise terrain shaped like a valley. Everything derives from
+// instance_index and time, so no buffers exist.
 
 struct Params {
   resolution: vec2f,
-  pointer: vec2f,
   time: f32,
   intro: f32,
-  lift: f32,
   pixelRatio: f32,
   aspect: f32,
   columns: f32,
   rows: f32,
-  pad: f32,
 }
 
 @group(0) @binding(0) var<uniform> params: Params;
@@ -25,7 +22,7 @@ const CAMERA_Y = 2.6;
 const PITCH = 0.2;
 const FOCAL = 1.6;
 const RED = vec3f(0.961, 0.188, 0.012);
-const INK = vec3f(0.106, 0.106, 0.094);
+const EMBER = vec3f(0.55, 0.09, 0.03);
 
 fn hash(p: vec2f) -> f32 {
   return fract(sin(dot(p, vec2f(127.1, 311.7))) * 43758.5453);
@@ -82,11 +79,7 @@ struct VertexOut {
   // Low in the middle so the card sits in a valley, mountains toward the sides.
   let sides = smoothstep(1.5, 13.0, abs(x));
   let crest = ridges(ground * 0.16);
-  var y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
-
-  let toPointer = vec2f(x, z) - params.pointer;
-  let hill = exp(-dot(toPointer, toPointer) / 3.5) * params.lift;
-  y += hill * 1.6;
+  let y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
 
   // Camera at (0, CAMERA_Y, 0), looking down +z and pitched toward the ground.
   let relative = vec3f(x, y - CAMERA_Y, z);
@@ -97,14 +90,14 @@ struct VertexOut {
   // Fade in from the horizon and out before points reach the camera, which hides the wrap.
   let far = 1.0 - smoothstep(DEPTH * 0.45, DEPTH, z);
   let near = smoothstep(NEAR + 1.0, NEAR + 9.0, z);
-  let height = clamp(crest * 1.25 + hill, 0.0, 1.0);
+  let height = clamp(crest * 1.25, 0.0, 1.0);
 
   var out: VertexOut;
   out.local = corner;
-  out.color = mix(INK, RED, smoothstep(0.25, 0.85, height));
-  out.alpha = far * near * (0.16 + height * 0.7) * params.intro;
+  out.color = mix(EMBER, RED, smoothstep(0.2, 0.7, height));
+  out.alpha = far * near * (0.45 + height * 0.55) * params.intro;
 
-  let size = clamp(9.0 / depth, 0.6, 3.2) * params.pixelRatio;
+  let size = clamp(11.0 / depth, 0.9, 3.6) * params.pixelRatio;
   out.position = vec4f(ndc + corner * size / params.resolution, 0.0, 1.0);
   if (depth <= 0.1) {
     out.position = vec4f(2.0, 2.0, 0.0, 1.0);
