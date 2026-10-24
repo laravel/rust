@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import laravel from '../../images/laravel.svg';
 import sky from '../../images/sky.webp';
@@ -15,10 +15,7 @@ export default function Welcome({ laravelVersion }: Props) {
         <>
             <Head title="Welcome" />
             <div className="relative flex min-h-screen flex-col items-center overflow-hidden bg-white px-4 py-4 text-[#1b1b18] sm:px-6 md:justify-center md:py-0">
-                <div
-                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
-                    style={{ backgroundImage: `url(${sky})` }}
-                />
+                <Terrain />
 
                 <main className="relative grid w-full max-w-3xl gap-6 rounded-sm bg-white/95 p-7 shadow-[0_1px_2px_rgba(27,27,24,0.04),0_12px_40px_-12px_rgba(27,27,24,0.12)] ring-1 ring-[#1b1b18]/5 backdrop-blur-xl opacity-100 transition-all duration-1000 motion-safe:starting:translate-y-2 starting:opacity-0 sm:p-8 md:mb-[4vh] md:grid-cols-2 md:gap-10">
                     <div className="flex flex-col">
@@ -80,6 +77,43 @@ export default function Welcome({ laravelVersion }: Props) {
                     </div>
                 </main>
             </div>
+        </>
+    );
+}
+
+/** Draws the WebGPU terrain, keeping the sky image for browsers without WebGPU. */
+function Terrain() {
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const [rendering, setRendering] = useState(false);
+
+    useEffect(() => {
+        let stop: (() => void) | undefined;
+        let cancelled = false;
+
+        import('../welcome/terrain')
+            .then(({ renderTerrain }) => renderTerrain(canvas.current!))
+            .then((dispose) => {
+                if (cancelled) return dispose();
+                stop = dispose;
+                setRendering(true);
+            })
+            .catch(() => undefined);
+
+        return () => {
+            cancelled = true;
+            stop?.();
+        };
+    }, []);
+
+    return (
+        <>
+            {!rendering && (
+                <div
+                    className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
+                    style={{ backgroundImage: `url(${sky})` }}
+                />
+            )}
+            <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         </>
     );
 }
