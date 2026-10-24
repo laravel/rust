@@ -21,5 +21,7 @@ tracing = "0.1"
 [profile.dev]
 debug = "line-tables-only"
 
+# Optimized dependencies make incremental builds, links and first runs faster, after a slower first build.
 [profile.dev.package."*"]
 debug = false
+opt-level = 1
