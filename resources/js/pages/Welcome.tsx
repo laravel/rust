@@ -17,14 +17,18 @@ export default function Welcome({ laravelVersion }: Props) {
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
 
-                <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4 text-xs">
+                <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-5 text-sm">
                     <img
                         src={laravel}
                         alt="Laravel"
                         title={`Laravel Omega v${laravelVersion}`}
-                        className="h-4 w-auto opacity-40"
+                        className="h-5 w-auto opacity-75"
                     />
-                    <a href={docs} target="_blank" className="font-medium text-[#f53003] hover:underline">
+                    <a
+                        href={docs}
+                        target="_blank"
+                        className="font-medium text-zinc-700 underline decoration-zinc-700/30 underline-offset-4 transition hover:decoration-zinc-700"
+                    >
                         Documentation
                     </a>
                 </footer>
