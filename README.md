@@ -16,7 +16,7 @@ npm install
 
 `key:generate` sets `APP_KEY`, which encrypts cookies and sessions. Keep `.env` out of source control.
 
-The npm scripts use project-local Vite Plus, Nodemon and concurrently, all installed by `npm install`. No global development tools are needed beyond Rust and Node.js.
+The npm scripts use project-local Vite Plus and concurrently, both installed by `npm install`. No global development tools are needed beyond Rust and Node.js.
 
 Start the application, a queue worker and Vite Plus together:
 
@@ -24,17 +24,21 @@ Start the application, a queue worker and Vite Plus together:
 npm run dev
 ```
 
-The application serves on port 8000 and Vite Plus on port 5173. Output has colored `server`, `queue` and `vite` prefixes; Ctrl+C stops all three processes.
+The application serves on port 8000 and Vite Plus on port 5173. Output has colored `server` and `vite` prefixes, and the server's lines also name the `serve` or `queue:work` process; Ctrl+C stops all three processes.
 
-Nodemon rebuilds and restarts the application and the queue worker when Rust source under `src/`, `Cargo.toml`, `Cargo.lock` or `.env` changes, including the Git-ignored `.env`. Changes to logs, sessions and build output do not trigger restarts. The server stops before recompiling, so it is briefly unavailable during a build. Compilation errors appear in the terminal; the watcher stays running and retries when you save a correction. Environment changes reload startup configuration without requiring a Rust rebuild unless other inputs changed. Variables inherited from your shell still take precedence over `.env`.
+When Rust source under `src/` or `database/migrations/`, `Cargo.toml`, `Cargo.lock` or `.env` changes, including the Git-ignored `.env`, `scripts/dev.js` builds the application once, then restarts the server and the queue worker from the new binary. Changes to logs, sessions and build output do not trigger restarts. The previous server keeps answering while the new build compiles. Compilation errors appear in the terminal, the previous build keeps running, and the watcher retries when you save a correction. Environment changes reload startup configuration without requiring a Rust rebuild unless other inputs changed. Variables inherited from your shell still take precedence over `.env`.
 
-To run one process separately, use `npm run dev:server`, `npm run dev:queue` or `npm run dev:vite`. Plain `cargo run` still starts the application without watching for changes.
+To run the Rust processes or Vite Plus separately, use `npm run dev:server` or `npm run dev:vite`; `node scripts/dev.js serve` watches the server alone. Plain `cargo run` still starts the application without watching for changes.
 
 The [Laravel Vite plugin](https://github.com/laravel/vite-plugin) writes the dev server address to `public/hot`, and pages load assets from it while it runs. React edits use hot reloading; changes under `resources/views/` refresh the page without restarting Rust (keep `APP_DEBUG=true` to read template edits on each render). After Rust or `.env` changes, refresh the browser once the server has restarted. SSR is off by default; set `INERTIA_SSR=true` in `.env` to also render pages on the server through Vite.
 
 To rename the application, change `[package] name` in `Cargo.toml`. Keep `[lib] name = "app"`, so imports remain the same.
 
-Your Laravel Omega applications share their compiled dependencies in `~/.cargo/build/laravel-omega`, as `.cargo/config.toml` sets, while each keeps its binaries in `target/`. A new application's first build then reuses what the others compiled, and each application takes megabytes instead of gigabytes. Builds of different applications take turns on the shared directory. Run `cargo clean` in any application to free the space, including what earlier framework versions and deleted applications left behind; each application rebuilds on its next run. In CI, set `CARGO_BUILD_BUILD_DIR=target/build` so a cache of `target/` keeps every artifact.
+Your Laravel Omega applications share their compiled dependencies in `~/.cargo/build/laravel-omega`, as `.cargo/config.toml` sets, while each keeps its binaries in `target/`. A new application's first build then reuses what the others compiled, and each application takes megabytes instead of gigabytes. Builds of different applications take turns on the shared directory. Running `cargo clean` in any application wipes that shared directory for all of them, including what earlier framework versions and deleted applications left behind; each application rebuilds its dependencies on its next run. Dependencies compile with optimizations, as `Cargo.toml` sets, so that first build takes longer while later builds, links and restarts are faster. In CI, set `CARGO_BUILD_BUILD_DIR=target/build` so a cache of `target/` keeps every artifact.
+
+Give rust-analyzer its own build directory, so its checks don't wait for `npm run dev` builds on the shared one. In VS Code, add `"rust-analyzer.cargo.extraEnv": { "CARGO_BUILD_BUILD_DIR": "target/rust-analyzer" }` to your settings; other editors have an equivalent rust-analyzer setting.
+
+On macOS, the first run of each new build is scanned by the system's security checks, which adds up to a second to every restart. You can choose to skip that scan for programs started from your terminal or editor by adding it under System Settings › Privacy & Security › Developer Tools; `spctl developer-mode enable-terminal` makes the Terminal entry appear. This relaxes a system security setting, so it's up to you.
 
 ## Production
 
@@ -68,6 +72,7 @@ See [deployment setup](../omega-framework/docs/installation.md#running-in-produc
 | `resources/views/app.html` | The HTML root view for Inertia pages |
 | `resources/js/pages/` | React page components |
 | `public/` | Static files and built assets |
+| `scripts/dev.js` | Rebuilds and restarts the server and queue worker for `npm run dev` |
 | `storage/` | Files your application stores, in `storage/app`, logs and, when using `SESSION_DRIVER=file`, session files |
 | `tests/` | HTTP and console tests using the application's test clients |
 
@@ -83,7 +88,7 @@ Cache settings live in `src/config/cache.rs`, with named `memory`, `database`, `
 
 Queue settings live in `src/config/queue.rs`, with named `database`, `redis`, `sqs`, `sync` and `discard` connections. `QUEUE_CONNECTION` selects the default, `database`, which stores [jobs](../omega-framework/docs/queues.md) in a `jobs` table on the default connection. The `DB_QUEUE_*` variables in `.env.example` change the connection, table and default queue. Jobs that fail for good move to a `failed_jobs` table, and the `DB_QUEUE_FAILED_*` variables change its connection and table name. The skeleton's `create_jobs_table` migration creates both tables on PostgreSQL, so run `cargo run -- migrate` before you dispatch jobs, or set `QUEUE_CONNECTION=sync` to run jobs as they're dispatched. To use [batches](../omega-framework/docs/queues.md#the-batches-tables), add a migration for their tables. Tests always use the `sync` connection.
 
-`npm run dev` also runs a worker with `cargo run -- queue:work`. Until you run the migrations, the worker reports that the `jobs` table is missing and tries again. With `QUEUE_CONNECTION=sync`, the worker exits with an error at startup, and the server keeps running.
+`npm run dev` also runs a worker with `queue:work`. Until you run the migrations, the worker reports that the `jobs` table is missing and tries again. With `QUEUE_CONNECTION=sync`, the worker exits with an error at startup, and the server keeps running.
 
 To keep jobs in Redis, enable the framework's `redis` feature in `Cargo.toml` and set `QUEUE_CONNECTION=redis`. `REDIS_QUEUE_CONNECTION` and `REDIS_QUEUE` choose the Redis connection and the default queue. To keep jobs in Amazon SQS, enable the framework's `sqs` feature, set `QUEUE_CONNECTION=sqs`, and fill in the `AWS_*` and `SQS_*` variables. On Laravel Cloud with managed queues, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud`.
 
