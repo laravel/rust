@@ -2,13 +2,16 @@ use laravel::auth::{Authenticatable, UserProvider};
 use laravel::container::Service;
 use laravel::db;
 use laravel::hash::PasswordHash;
+use serde::Serialize;
 
-#[derive(Debug, Clone, db::FromRow)]
+#[derive(Debug, Clone, Serialize, db::FromRow)]
 pub struct User {
     pub id: i64,
     pub name: String,
     pub email: String,
+    #[serde(skip_serializing)]
     pub password: Option<PasswordHash>,
+    #[serde(skip_serializing)]
     pub remember_token: Option<String>,
 }
 
