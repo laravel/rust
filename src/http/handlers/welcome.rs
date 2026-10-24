@@ -1,5 +1,5 @@
-use laravel::inertia::{Inertia, Response, props};
+use laravel::inertia::{self, Response, props};
 
-pub async fn show(inertia: Inertia) -> Response {
-    inertia.render("Welcome", props! { "laravelVersion" => laravel::VERSION })
+pub async fn show() -> laravel::Result<Response> {
+    inertia::render("Welcome", props! { laravelVersion => laravel::VERSION })
 }
