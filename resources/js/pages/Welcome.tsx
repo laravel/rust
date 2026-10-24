@@ -22,7 +22,7 @@ export default function Welcome({ laravelVersion }: Props) {
                         src={laravel}
                         alt="Laravel"
                         title={`Laravel Omega v${laravelVersion}`}
-                        className="h-5 w-auto opacity-75"
+                        className="h-7 w-auto opacity-75"
                     />
                     <a
                         href={docs}
