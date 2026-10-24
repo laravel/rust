@@ -32,12 +32,6 @@ pub fn configure() -> ApplicationBuilder {
         })
 }
 
-/// The application, configured from `.env` and the process environment,
-/// for serving it from code of your own. It panics if they're invalid,
-/// which is why `main` uses `try_create`, to print the problems instead.
-///
-/// Not for tests: `#[laravel::test]` builds them with `testing::create()`,
-/// which never reads your `.env` or your shell's variables.
 pub fn create() -> Application {
     configure().create()
 }
