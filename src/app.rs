@@ -3,6 +3,7 @@ use laravel::http::middleware::{LimitBody, LimitUploads};
 use laravel::{Application, inertia};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::models::Users;
 use crate::{config, console, routes};
 
 pub fn configure() -> ApplicationBuilder {
@@ -11,6 +12,9 @@ pub fn configure() -> ApplicationBuilder {
         .with_schedule(console::schedule)
         .with_providers(|providers| {
             providers.add(laravel_omega_package::InspireServiceProvider);
+        })
+        .with_auth(|guards, _| {
+            guards.session::<Users>("web");
         })
         .with_routing(|routing, _| {
             routing

@@ -4,6 +4,7 @@ mod console;
 pub mod events;
 pub mod http;
 mod listeners;
+pub mod models;
 pub mod routes;
 pub mod testing;
 
