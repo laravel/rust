@@ -3,7 +3,7 @@ pub mod config;
 mod console;
 pub mod events;
 pub mod http;
-mod listeners;
+pub mod listeners;
 pub mod routes;
 pub mod testing;
 

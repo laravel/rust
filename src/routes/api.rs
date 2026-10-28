@@ -1,5 +1,4 @@
-use laravel::http::Json;
-use laravel::routing::Router;
+use laravel::prelude::*;
 use serde_json::{Value, json};
 
 pub fn routes(route: &mut Router) {

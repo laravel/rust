@@ -77,11 +77,13 @@ Database settings live in `src/config/database.rs`, with a `postgres` connection
 
 `Cargo.toml` enables PostgreSQL with the `database-postgres` feature on `laravel-omega`, so only that driver is compiled. To use SQLite or MySQL/MariaDB, add or swap in the `database-sqlite` or `database-mysql` feature, then change both `DB_CONNECTION` and `DATABASE_URL`, for example to `sqlite` and `sqlite://storage/app/database.sqlite?mode=rwc`. SQLite paths are relative to the application base path, and `?mode=rwc` creates the file on first use. Add more named definitions directly in the config file; see the [database guide](../omega-framework/docs/database.md) for advanced connection settings, raw queries, read/write routing and transactions.
 
+Migrations live in `database/migrations`, one Rust file per change, and `src/app.rs` registers the directory. The skeleton's migrations create the `users` table and the queue's `jobs` and `failed_jobs` tables, in PostgreSQL's SQL. Run them with `cargo run -- migrate`. To create an empty migration, run `cargo run -- make:migration create_posts_table`. Migrations only run forward, so to change a table, add a new migration. To rebuild your development database from every migration, run `cargo run -- migrate:fresh`. `build.rs` rebuilds the application when you add a migration. See the [migrations guide](../omega-framework/docs/migrations.md).
+
 Cache settings live in `src/config/cache.rs`, with named `memory`, `database`, `discard` and `failover` stores. The `failover` store uses the `database` store, and the `memory` store while the database is unavailable. `CACHE_STORE` selects the default, `memory`, which keeps values in the application's memory and needs no setup. The `database` store uses the default connection with a `cache` table for values and a `cache_locks` table for [locks](../omega-framework/docs/cache.md#atomic-locks); the `DB_CACHE_*` variables in `.env.example` change them. Create both tables from the schemas in the [cache guide](../omega-framework/docs/cache.md#the-database-cache-table) before switching to it.
 
-Queue settings live in `src/config/queue.rs`, with named `database`, `redis`, `sqs`, `sync` and `discard` connections. `QUEUE_CONNECTION` selects the default, `database`, which stores [jobs](../omega-framework/docs/queues.md) in a `jobs` table on the default connection. The `DB_QUEUE_*` variables in `.env.example` change the connection, table and default queue. Jobs that fail for good move to a `failed_jobs` table, and the `DB_QUEUE_FAILED_*` variables change its connection and table name. Create both tables from the schemas in the [queue guide](../omega-framework/docs/queues.md#the-jobs-table) before you dispatch jobs, or set `QUEUE_CONNECTION=sync` to run jobs as they're dispatched. Tests always use the `sync` connection.
+Queue settings live in `src/config/queue.rs`, with named `database`, `redis`, `sqs`, `sync` and `discard` connections. `QUEUE_CONNECTION` selects the default, `database`, which stores [jobs](../omega-framework/docs/queues.md) in a `jobs` table on the default connection. The `DB_QUEUE_*` variables in `.env.example` change the connection, table and default queue. Jobs that fail for good move to a `failed_jobs` table, and the `DB_QUEUE_FAILED_*` variables change its connection and table name. The skeleton's `create_jobs_table` migration creates both tables on PostgreSQL, so run `cargo run -- migrate` before you dispatch jobs, or set `QUEUE_CONNECTION=sync` to run jobs as they're dispatched. To use [batches](../omega-framework/docs/queues.md#the-batches-tables), add a migration for their tables. Tests always use the `sync` connection.
 
-`npm run dev` also runs a worker with `cargo run -- queue:work`. Until the `jobs` table exists, the worker reports an error and tries again. With `QUEUE_CONNECTION=sync`, the worker exits with an error at startup, and the server keeps running.
+`npm run dev` also runs a worker with `cargo run -- queue:work`. Until you run the migrations, the worker reports that the `jobs` table is missing and tries again. With `QUEUE_CONNECTION=sync`, the worker exits with an error at startup, and the server keeps running.
 
 To keep jobs in Redis, enable the framework's `redis` feature in `Cargo.toml` and set `QUEUE_CONNECTION=redis`. `REDIS_QUEUE_CONNECTION` and `REDIS_QUEUE` choose the Redis connection and the default queue. To keep jobs in Amazon SQS, enable the framework's `sqs` feature, set `QUEUE_CONNECTION=sqs`, and fill in the `AWS_*` and `SQS_*` variables. On Laravel Cloud with managed queues, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud`.
 
@@ -95,7 +97,7 @@ Add other [config files](../omega-framework/docs/configuration.md#config-files) 
 
 ## Events
 
-Laravel Omega automatically discovers the application's `#[laravel::event::listener]` functions because its library is named `app`. Put listeners in compiled modules, such as `src/listeners/`, and declare those modules as usual. Events are plain structs; async listeners receive `Event<T>` and may take `Inject<T>` services. Dispatch with `laravel::event::dispatch(event).await?`, or use `dispatch_background(event)?` for work that may outlive the request. See [Events](../omega-framework/docs/events.md).
+Laravel Omega automatically discovers the application's `#[laravel::event::listener]` functions because its library is named `app`. Put listeners in compiled modules, such as `src/listeners/`, and declare those modules as usual. Events are structs that derive `Event`, as `src/events/mod.rs` shows; async listeners receive `Event<T>` and may take `Inject<T>` services. Dispatch with `ExampleEvent { id: 1 }.dispatch().await?`, or use `.dispatch_background()?` for work that may outlive the request. See [Events](../omega-framework/docs/events.md).
 
 ## Building Your First Feature
 
@@ -129,7 +131,7 @@ Define scheduled tasks in the `schedule` function in `src/console/mod.rs`, conne
 ```rust
 pub(crate) fn schedule(schedule: &mut laravel::schedule::Schedule, _: &laravel::config::Config) {
     schedule.command("inspire").hourly();
-    schedule.call(|| async { tracing::info!("heartbeat"); }).name("heartbeat").every_five_minutes();
+    schedule.call(async || { tracing::info!("heartbeat"); }).name("heartbeat").every_five_minutes();
 }
 ```
 

@@ -1,5 +1,4 @@
-use laravel::Application;
-use laravel::testing::MakesHttpRequests;
+use laravel::testing::prelude::*;
 use serde_json::json;
 
 #[laravel::test]

@@ -1,5 +1,4 @@
-use laravel::Application;
-use laravel::testing::MakesHttpRequests;
+use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn the_welcome_page_renders(app: Application) {

@@ -1,5 +1,5 @@
-use laravel::http::Request;
 use laravel::inertia::{self, Props, props};
+use laravel::prelude::*;
 
 pub struct HandleInertiaRequests;
 

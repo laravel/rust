@@ -9,6 +9,7 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_config(config::configure)
         .with_schedule(console::schedule)
+        .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_providers(|providers| {
             providers.add(laravel_omega_package::InspireServiceProvider);
         })
