@@ -1,6 +1,6 @@
 use laravel::config::{Config, Env};
 
-mod broadcast;
+mod broadcasting;
 mod cache;
 mod cors;
 mod database;
@@ -11,7 +11,7 @@ mod redis;
 pub mod services;
 
 pub fn configure(config: &mut Config, env: &Env) {
-    config.broadcast = broadcast::config(env);
+    config.broadcasting = broadcasting::config(env);
     config.cache = cache::config(env);
     config.cors = cors::config();
     config.database = database::config(env);
