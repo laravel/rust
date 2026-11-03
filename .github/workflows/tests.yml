@@ -1,0 +1,114 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Path dependencies on these repositories resolve against sibling checkouts, as in the workspace.
+  SIBLINGS: laravel/omega-framework laravel/omega-package inertiajs/inertia-omega laravel/omega-vite
+
+defaults:
+  run:
+    working-directory: omega
+
+jobs:
+  lint:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: omega
+
+      - &siblings
+        name: Check out sibling repositories
+        working-directory: .
+        env:
+          TOKEN: ${{ secrets.OMEGA_REPOSITORIES_TOKEN }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        # Each sibling uses the branch with this run's name when it has one, so pull requests
+        # across repositories build together, and its default branch otherwise.
+        run: |
+          for repository in $SIBLINGS; do
+            url="https://github.com/$repository.git"
+            if [[ $repository == laravel/* ]]; then
+              if [[ -z $TOKEN ]]; then
+                echo "::error::The OMEGA_REPOSITORIES_TOKEN secret must be able to read $repository."
+                exit 1
+              fi
+              url="https://x-access-token:$TOKEN@github.com/$repository.git"
+            fi
+            branch=()
+            if git ls-remote --exit-code --heads "$url" "$BRANCH" > /dev/null; then
+              branch=(--branch "$BRANCH")
+            fi
+            git clone --quiet --depth 1 "${branch[@]}" "$url" "${repository#*/}"
+            echo "$repository: $(git -C "${repository#*/}" rev-parse --abbrev-ref HEAD) at $(git -C "${repository#*/}" rev-parse --short HEAD)"
+          done
+
+      - &toolchain-version
+        name: Read the declared Rust version
+        id: rust
+        run: echo "version=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          components: clippy, rustfmt
+
+      - &cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: omega
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: omega
+
+      - *siblings
+      - *toolchain-version
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+
+      - *cache
+
+      - run: cargo test
+      - run: cargo run -- route:list --json
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: omega
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: omega/package-lock.json
+
+      - run: npm ci
+      - run: npm run types:check
+      - run: npm run build:ssr
