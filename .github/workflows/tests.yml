@@ -14,6 +14,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Keep intermediate artifacts in target/, which the Cargo cache saves, instead of the shared
+  # directory in .cargo/config.toml.
+  CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
   # Path dependencies on these repositories resolve against sibling checkouts, as in the workspace.
   SIBLINGS: laravel/omega-framework laravel/omega-package inertiajs/inertia-omega laravel/omega-vite
 
@@ -78,6 +81,15 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
+    services:
+      # The skeleton's default connection, postgres://postgres@127.0.0.1/laravel.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: laravel
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@v7
         with:
