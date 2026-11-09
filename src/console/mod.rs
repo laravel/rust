@@ -1,8 +1,8 @@
 mod inspire;
 
-use laravel::config::Config;
-use laravel::schedule::Schedule;
+use laravel::schedule::{self, Schedule};
 
-pub(crate) fn schedule(schedule: &mut Schedule, _: &Config) {
+#[schedule::tasks]
+fn schedule(schedule: &mut Schedule) {
     schedule.command("inspire").hourly();
 }

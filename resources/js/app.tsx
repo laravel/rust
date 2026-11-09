@@ -2,7 +2,7 @@ import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} · Laravel` : 'Laravel'),
+    serverHead: true,
     progress: {
         color: '#F53003',
     },

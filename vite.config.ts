@@ -30,8 +30,6 @@ export default defineConfig({
     ]),
     server: {
         host: 'localhost',
-        port: 5173,
-        strictPort: true,
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
         watch: { ignored: ['**/storage/**', '**/target/**'] },
     },

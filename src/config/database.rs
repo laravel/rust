@@ -1,24 +1,16 @@
-use laravel::config::Env;
-use laravel::config::database::{ConnectionConfig, Database, Source};
+use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::{self, Env};
 
-pub fn config(env: &Env) -> Database {
-    let mut database = Database::default();
+#[config::section]
+fn database(env: &Env) -> Database {
+    let mut database = Database::from_env(env);
 
-    database.default = env.get("DB_CONNECTION").unwrap_or(database.default);
-
-    database.add_connection(
-        "postgres",
-        ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
-    );
-
-    if let Some(url) = env.get::<String>("DATABASE_URL") {
-        let connection = database
-            .connections
-            .entry(database.default.clone())
-            .or_insert_with(|| ConnectionConfig::new(url.clone()));
-
-        connection.source = Source::Url(url);
-    }
+    database
+        .add_connection(
+            "postgres",
+            ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
+        )
+        .apply_database_url(env);
 
     database
 }

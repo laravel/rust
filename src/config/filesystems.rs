@@ -1,6 +1,7 @@
-use laravel::config::Env;
 use laravel::config::filesystems::Filesystems;
+use laravel::config::{self, Env};
 
-pub fn config(env: &Env) -> Filesystems {
+#[config::section]
+fn filesystems(env: &Env) -> Filesystems {
     Filesystems::from_env(env)
 }

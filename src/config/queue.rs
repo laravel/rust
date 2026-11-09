@@ -1,7 +1,8 @@
-use laravel::config::Env;
 use laravel::config::queue::{ConnectionConfig, DatabaseFailedJobs, DatabaseQueue, Queue, RedisQueue, SqsQueue};
+use laravel::config::{self, Env};
 
-pub fn config(env: &Env) -> Queue {
+#[config::section]
+fn queue(env: &Env) -> Queue {
     let mut queue = Queue::from_env(env);
 
     queue.add_connection("database", DatabaseQueue::from_env(env));

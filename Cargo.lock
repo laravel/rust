@@ -476,6 +476,7 @@ dependencies = [
  "anstyle",
  "clap_lex",
  "strsim",
+ "terminal_size",
 ]
 
 [[package]]
@@ -898,6 +899,17 @@ checksum = "5a23add41df1562121a9393cb065eab5146a1242410f23a644851e90cfd669d2"
 dependencies = [
  "parking",
  "pin-project-lite",
+]
+
+[[package]]
+name = "fake"
+version = "5.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ea6be833b323a56361118a747470a45a1bcd5c52a2ec9b1e40c83dafe687e453"
+dependencies = [
+ "deunicode",
+ "either",
+ "rand 0.10.3",
 ]
 
 [[package]]
@@ -1473,7 +1485,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "inertia-omega"
+name = "inertia-laravel-rust"
 version = "0.1.0"
 dependencies = [
  "axum",
@@ -1481,7 +1493,8 @@ dependencies = [
  "http",
  "http-body",
  "indexmap",
- "inertia-omega-macros",
+ "inertia-laravel-rust-macros",
+ "jiff",
  "reqwest",
  "serde",
  "serde_json",
@@ -1491,7 +1504,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "inertia-omega-macros"
+name = "inertia-laravel-rust-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -1683,7 +1696,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-omega"
+name = "laravel-rust"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -1708,6 +1721,7 @@ dependencies = [
  "deunicode",
  "dotenvy",
  "email_address",
+ "fake",
  "futures-util",
  "getrandom 0.4.3",
  "hex",
@@ -1717,13 +1731,13 @@ dependencies = [
  "http-body-util",
  "idna",
  "indexmap",
- "inertia-omega",
+ "inertia-laravel-rust",
  "infer",
  "inventory",
  "ipnet",
  "jiff",
- "laravel-omega-macros",
- "laravel-omega-vite",
+ "laravel-rust-macros",
+ "laravel-vite-rust",
  "libc",
  "log",
  "mail-builder",
@@ -1764,10 +1778,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-omega-macros"
+name = "laravel-rust-macros"
 version = "0.1.0"
 dependencies = [
  "jiff",
+ "pluralizer",
  "proc-macro2",
  "quote",
  "regex",
@@ -1775,26 +1790,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-omega-package"
+name = "laravel-rust-package"
 version = "0.1.0"
 dependencies = [
- "laravel-omega",
+ "laravel-rust",
 ]
 
 [[package]]
-name = "laravel-omega-skeleton"
+name = "laravel-rust-skeleton"
 version = "0.1.0"
 dependencies = [
- "laravel-omega",
- "laravel-omega-package",
+ "laravel-rust",
+ "laravel-rust-package",
  "serde",
  "serde_json",
  "thiserror",
+ "tokio",
  "tracing",
 ]
 
 [[package]]
-name = "laravel-omega-vite"
+name = "laravel-vite-rust"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -2978,6 +2994,16 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "terminal_size"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "230a1b821ccbd75b185820a1f1ff7b14d21da1e442e22c0863ea5f08771a8874"
+dependencies = [
+ "rustix",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

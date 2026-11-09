@@ -7,5 +7,7 @@ pub fn create() -> Application {
 }
 
 pub fn configure() -> ApplicationBuilder {
-    crate::configure().for_testing(env!("CARGO_MANIFEST_DIR"))
+    crate::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .refresh_database()
 }

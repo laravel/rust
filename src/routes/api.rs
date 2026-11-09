@@ -1,12 +1,11 @@
 use laravel::prelude::*;
-use serde_json::{Value, json};
+
+use crate::models::User;
 
 pub fn routes(route: &mut Router) {
     route.get("/users", users);
 }
 
-async fn users() -> Json<Value> {
-    Json(json!([
-        { "id": 1, "name": "Taylor Otwell", "email": "taylor@laravel.com" },
-    ]))
+async fn users() -> laravel::Result<Json<Vec<User>>> {
+    Ok(Json(User::all().await?))
 }

@@ -1,7 +1,8 @@
-use laravel::config::Env;
 use laravel::config::cache::{Cache, DatabaseStore, StoreConfig};
+use laravel::config::{self, Env};
 
-pub fn config(env: &Env) -> Cache {
+#[config::section]
+fn cache(env: &Env) -> Cache {
     let mut cache = Cache::from_env(env);
 
     cache.add_store("memory", StoreConfig::Memory);

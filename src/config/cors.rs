@@ -1,11 +1,11 @@
-//! Cross-origin resource sharing.
-
+use laravel::config;
 use laravel::config::cors::{Allowed, Cors};
 use laravel::time::ToSpan;
 
-pub fn config() -> Cors {
+#[config::section]
+fn cors() -> Cors {
     Cors {
-        paths: vec!["api/*".to_owned(), "sanctum/csrf-cookie".to_owned()],
+        paths: vec!["api/*".to_owned()],
         methods: Allowed::Any,
         origins: Allowed::Any,
         origin_patterns: Vec::new(),

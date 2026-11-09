@@ -1,31 +1,27 @@
 use laravel::foundation::ApplicationBuilder;
-use laravel::http::middleware::{LimitBody, LimitUploads};
-use laravel::{Application, inertia};
+use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
-use crate::{config, console, routes};
+use crate::models::User;
+use crate::routes;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
-        .with_config(config::configure)
-        .with_schedule(console::schedule)
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_providers(|providers| {
-            providers.add(laravel_omega_package::InspireServiceProvider);
+            providers.add(laravel_rust_package::InspireServiceProvider);
+        })
+        .with_auth(|auth, _| {
+            auth.session::<model::Users<User>>();
         })
         .with_routing(|routing, _| {
             routing
                 .web(routes::web::routes)
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
-                .api_prefix("/api")
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
-            middleware
-                .append(LimitBody::megabytes(2))
-                .append(LimitUploads::megabytes(16));
-
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);

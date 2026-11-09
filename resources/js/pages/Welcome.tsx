@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
@@ -8,12 +7,11 @@ interface Props {
     laravelVersion: string;
 }
 
-const docs = 'https://github.com/laravel/omega-framework/tree/main/docs';
+const docs = 'https://github.com/laravel/rust-framework/tree/main/docs';
 
 export default function Welcome({ laravelVersion }: Props) {
     return (
         <>
-            <Head title="Welcome" />
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
 
@@ -21,7 +19,7 @@ export default function Welcome({ laravelVersion }: Props) {
                     <img
                         src={laravel}
                         alt="Laravel"
-                        title={`Laravel Omega v${laravelVersion}`}
+                        title={`Laravel for Rust v${laravelVersion}`}
                         className="h-6 w-auto opacity-65"
                     />
                     <a

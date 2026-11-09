@@ -1,7 +1,8 @@
-use laravel::config::Env;
 use laravel::config::mail::{Mail, MailerConfig, Resend, Ses};
+use laravel::config::{self, Env};
 
-pub fn config(env: &Env) -> Mail {
+#[config::section]
+fn mail(env: &Env) -> Mail {
     let mut mail = Mail::from_env(env);
 
     mail.add_mailer("resend", Resend::from_env(env));
