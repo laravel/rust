@@ -86,10 +86,10 @@ Don't create a top-level folder in `src/` that this tree doesn't list without ap
 
 ## The skeleton's examples
 
-The skeleton ships examples that do nothing. When you first add code next to one, remove it in the same change, and keep its file:
+The skeleton ships examples that do nothing. When you first add code next to one, remove it in the same change, and keep its file. Changing code the skeleton already uses, such as `HandleInertiaRequests`, doesn't count:
 
 - `src/events/mod.rs` holds `ExampleEvent`, and `src/listeners/mod.rs` holds its listener `handle_example`. Remove both at once, when you add the first event or listener.
-- `src/http/middleware/mod.rs` holds the `example_middleware` function. Remove it with its two lines in `src/app.rs`: the import and `.append(example_middleware)`.
+- `src/http/middleware/mod.rs` holds the `example_middleware` function. Remove it with its two lines in `src/app.rs`, the import and `.append(example_middleware)`, when you add the first middleware of your own.
 - `src/routes/channels.rs` holds `example-channel`. Replace it with the first channel.
 - `src/console/inspire.rs` holds the `inspire` command, and `src/console/mod.rs` schedules it every hour. When you add the first command, delete the file and its `mod` line, and replace the schedule line with the first scheduled task.
 - `src/app.rs` adds `laravel_rust_package::InspireServiceProvider`, an example package. Remove that line, and `laravel-rust-package` from `Cargo.toml`, when you add the first package.
@@ -111,6 +111,8 @@ Rust compiles only what a `mod` line reaches, and Laravel Rust discovers command
 Laravel Rust discovers them in the library named `app` by default, so keep `[lib] name = "app"` in `Cargo.toml`. Another crate, such as a package, opts in from its service provider: `app.discover(..)` in `register`, and `config.discover(..)` in `config` for its config sections.
 
 Laravel Rust has one generator, `make:migration`, so you write every other file by hand.
+
+Edit a migration in place only while it isn't committed. Once it's committed, treat it as deployed, and change the schema with a new migration from `make:migration`.
 
 Declare each file of a folder privately, and re-export its items. Callers then write `crate::actions::CreateTodo`:
 
@@ -465,7 +467,7 @@ impl From<Todo> for TodoResource {
 }
 ```
 
-A page gets no resource. Its handler passes the models as they are, as in `props! { todos }`, and changes the props right there only when the page needs something else. A value the model doesn't hold becomes a prop of its own, such as `can_delete` or the IDs of the todos the user liked. A column the page mustn't receive, such as a heavy body on a list, is left out by mapping the rows to the fields the page shows, with `json!` in the handler: `.map(|post| json!({ "title": post.title, "slug": post.slug }))`. Never map them into a struct of their own, such as a `PostSummary`, even when two handlers show the same fields.
+A page gets no resource. Its handler passes the models as they are, as in `props! { todos }`, and changes the props right there only when the page needs something else. A value about the whole page becomes a prop of its own, such as `can_create`. A column the page mustn't receive, such as a heavy body on a list, is left out by mapping the rows to the fields the page shows, with `json!` in the handler: `.map(|post| json!({ "title": post.title, "slug": post.slug }))`. Never map them into a struct of their own, such as a `PostSummary`, even when two handlers show the same fields. A value about each row, such as whether the user liked it or may delete it, goes in that row, in the same `json!` map, so it travels with the row when a paginator or an endless list loads more.
 
 A page's head metadata follows the same split. Defaults and error pages go in `with_head` in `src/app.rs`, and a title known ahead of time goes on its route or group with `.with_head(..)`. A handler adds metadata from the request with `head::merge(..)`. When a model describes its own page, write `From<&Todo> for Head` in `http/resources/todo.rs`, not in the model, so the handler calls `head::merge(&todo)`. A `Schema` struct for structured data, such as `JobPosting`, goes in `http/resources/<model>.rs` too, in the file of the model it describes.
 
