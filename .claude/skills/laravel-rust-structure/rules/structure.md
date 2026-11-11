@@ -2,6 +2,8 @@
 
 How to structure a Laravel Rust application: where each piece of code lives, what it's named, and what it may depend on.
 
+These are general rules, not requirements. Follow them by default, and follow the user or the application's own pattern when either decides otherwise.
+
 The examples come from one todo application, in which each user owns their todos, and a moderation API checks each title before it's saved.
 
 ## Folders
@@ -27,6 +29,7 @@ This is the whole application, one line per folder, with what goes inside. The s
 │       ├── app.tsx            the entry of the frontend
 │       ├── pages/             one page per handler action: Todos/Index.tsx; Error.tsx for every error
 │       ├── components/    +   the components that two pages or more use: TodoRow.tsx
+│       │   └── ui/        +   the primitives that know nothing of the application: Button.tsx
 │       ├── layouts/       +   the layouts that pages share: AppLayout.tsx
 │       ├── hooks/         +   the hooks that two components or more use, one per file: useTodoFilter.ts
 │       ├── lib/           +   small helpers that talk to nothing, one file per subject: dates.ts
@@ -72,11 +75,11 @@ This is the whole application, one line per folder, with what goes inside. The s
 
 An image that a page imports goes in `resources/images/`, and a file served by its URL in `public/`. Don't edit what a tool builds: `public/build/`, `public/hot`, `bootstrap/ssr/`, and `target/`.
 
-Import from `resources/js/` with the `@/` alias, as in `@/components/TodoRow`, not with a relative path. A component, hook, or helper that one page uses stays in the page's file, and moves to its folder at the second caller.
+Import from `resources/js/` with the `@/` alias, as in `@/components/TodoRow`, not with a relative path. A component, hook, or helper that one page or one layout uses stays in its file, and moves to its folder at the second caller. A primitive goes in `components/ui/` at its first use. Move it sooner only when it becomes really big, so the page is hard to read even after a cleanup, such as a `TodoFilters` panel with its own state and form, never ahead of time.
 
-Each folder in `src/` also holds a `mod.rs`, never a file of the same name next to it: `handlers/todos/mod.rs`, not `handlers/todos.rs` beside `handlers/todos/`. Below the folders of this tree, only `http/handlers/` and `http/requests/`, for a [child resource](#handlers), and `services/` hold a folder, apart from a file that grows into one. There's no folder for an area of the site, such as `auth/` or `admin/`.
+Each folder in `src/` also holds a `mod.rs`, never a file of the same name next to it: `handlers/todos/mod.rs`, not `handlers/todos.rs` beside `handlers/todos/`. Below the folders of this tree, only `http/handlers/`, `http/requests/`, and `services/` hold a folder, apart from a file that grows into one. The first two hold one for a [child resource](#handlers), and `api/` for the handlers of `routes/api.rs`, named as any other module: `api::todos::index` in `handlers/api/todos.rs`.
 
-A few kinds start as one file, because an application has few of them: `features.rs`, `ticks.rs`, `http/guards.rs`, and `http/responses.rs`. When one grows too big to read, turn it into a folder of the same name with one file per model or subject, such as `http/responses/todo.rs`, and re-export each item from its `mod.rs`, so callers don't change. A model never splits: it stays in `models/<model>.rs`, however big it grows.
+A long file is fine: keep the items of one model together. Only when a file becomes really big, hard to read even after a cleanup, turn it into a folder of the same name, and re-export each item from its `mod.rs`, so callers don't change. Never split a file ahead of time, or because it holds several items. A few kinds start as one file, because an application has few of them: `features.rs`, `ticks.rs`, `http/guards.rs`, and `http/responses.rs`. One of them splits into one file per model or subject, such as `http/responses/todo.rs`. A file of one model, resource, or subject, such as `actions/todo.rs`, `console/todos.rs`, or `drivers/cache.rs`, splits into one file per item, named in the snake case of the item, such as `actions/todo/create_todo.rs`. A model never splits: it stays in `models/<model>.rs`, however big it grows. A handler module grows by moving a [child resource](#handlers) into its folder, and its request types follow it.
 
 Don't create a top-level folder in `src/` that this tree doesn't list without approval. Organize `src/` by kind of code, not by feature: don't add `src/todos/` next to `src/actions/`.
 
@@ -87,7 +90,8 @@ The skeleton ships examples that do nothing. When you first add code next to one
 - `src/events/mod.rs` holds `ExampleEvent`, and `src/listeners/mod.rs` holds its listener `handle_example`. Remove both at once, when you add the first event or listener.
 - `src/http/middleware/mod.rs` holds the `example_middleware` function. Remove it with its two lines in `src/app.rs`: the import and `.append(example_middleware)`.
 - `src/routes/channels.rs` holds `example-channel`. Replace it with the first channel.
-- `src/console/mod.rs` schedules the `inspire` command every hour. Replace that line with the first scheduled task.
+- `src/console/inspire.rs` holds the `inspire` command, and `src/console/mod.rs` schedules it every hour. When you add the first command, delete the file and its `mod` line, and replace the schedule line with the first scheduled task.
+- `src/app.rs` adds `laravel_rust_package::InspireServiceProvider`, an example package. Remove that line, and `laravel-rust-package` from `Cargo.toml`, when you add the first package.
 
 `src/routes/api.rs` ships `GET /api/users`, which returns every user to anyone who asks. When you start an application, delete the route and its test, `tests/api.rs`, and leave the `routes` function with only a `//` until the application has an API. When `/` becomes a page of the application, delete the `welcome` handler, `pages/Welcome.tsx`, and `tests/welcome.rs`.
 
@@ -133,7 +137,7 @@ Make a module `pub` when callers need its functions, as with `crate::support::ur
 | Action input | What it holds | `NewTodo` |
 | Handler module | Plural resource, or singular when there's one per user or per parent | `todos`, `profile`, `todos::status` |
 | Handler | One of the seven resource actions, never another verb | `index`, `create`, `store`, `show`, `edit`, `update`, `destroy` |
-| Request type | Action, resource, `Request` | `StoreTodoRequest`, `IndexTodosRequest` |
+| Request type | Action, resource, `Request` | `StoreTodoRequest`, `UpdateTodoRequest`, `StoreApiTodoRequest` |
 | Resource | Noun and `Resource` | `TodoResource` |
 | Session state | What the session holds | `TodoFilter` |
 | Request guard | What it reads, in the plural | `ApiTokens` |
@@ -151,13 +155,13 @@ Make a module `pub` when callers need its functions, as with `crate::support::ur
 
 By default, a folder holds one file per model, named in the singular like the model's file, with every item of its kind about that model: `events/todo.rs` holds `TodoCompleted` and `TodoArchived`. This is the rule in `actions`, `enums`, `errors`, `events`, `jobs`, `listeners`, `mail`, `notifications`, `policies`, `http/resources`, and `http/session`. Name the file of an item that's about no single model after its subject, such as `enums/weekday.rs`.
 
-Three kinds follow the resource instead, in the plural, like their handler module: `http/handlers/todos.rs`, `http/requests/todos.rs` with `IndexTodosRequest`, `StoreTodoRequest`, and the others of `http/handlers/todos.rs`, and `console/todos.rs`. Models, contracts, rules, and HTTP middleware hold one item per file, named in the snake case of the item: `models/todo.rs`, `contracts/moderation.rs`, `rules/valid_reachable_urls.rs`, and `middleware/handle_inertia_requests.rs`.
+Three kinds follow the resource instead, in the plural, like their handler module: `http/handlers/todos.rs`, `http/requests/todos.rs` with `StoreTodoRequest`, `UpdateTodoRequest`, and the others of `http/handlers/todos.rs`, and `console/todos.rs`. Models, contracts, rules, and HTTP middleware hold one item per file, named in the snake case of the item: `models/todo.rs`, `contracts/moderation.rs`, `rules/valid_reachable_urls.rs`, and `middleware/handle_inertia_requests.rs`.
 
 ## Actions
 
 Write a use case in the code that runs it. A handler, a job, a command, or a listener holds its own `create!`, `update!`, `db::transaction`, and the jobs, events, and emails that follow, even when the code is a few lines long. A read never becomes an action: it lives in its [model](#models).
 
-Move a use case to an action in `src/actions/`, in the file of its model, such as `actions/todo.rs`, when a second caller needs it: another handler, a job, a command, a listener, a scheduled task, a webhook, a session type, or the user provider. Move it in the change that adds the second caller, and make the first caller call the action too. Don't write an action for a caller that doesn't exist yet. Actions have no special meaning to Laravel Rust: they're a convention, so don't look for framework support.
+Move a use case to an action in `src/actions/`, in the file of its model, such as `actions/todo.rs`, when a second caller needs it: another handler, a job, a command, a listener, a scheduled task, a webhook, a session type, or the user provider. Move it in the change that adds the second caller, and make the first caller call the action too. Once an action exists, every caller that runs its use case calls it, even a caller that does more around it. Don't write an action for a caller that doesn't exist yet. Actions have no special meaning to Laravel Rust: they're a convention, so don't look for framework support.
 
 Each action does one thing, so its name doesn't need "and" or "manage": `CreateTodo` and `CompleteTodo`, not `TodoManager`.
 
@@ -292,7 +296,7 @@ To link to a model by another column than its key, such as a slug in `/todos/buy
 
 ## Enums
 
-Put the enums of one model in one file in `src/enums/`, named in the singular like the model's file, so `enums/todo.rs` holds `TodoStatus` and `TodoPriority`. Give an enum that belongs to no single model, such as the `Weekday` that a repeating todo and a reminder share, a file of its own. Derive `db::Enum` when a column stores it, and give it the methods that answer questions about its values, so a `match` on the status doesn't spread across the application:
+Put every enum in `src/enums/`, even one that only a request or a job takes, such as a filter. Put the enums of one model in one file there, named in the singular like the model's file, so `enums/todo.rs` holds `TodoStatus` and `TodoPriority`. Give an enum that belongs to no single model, such as the `Weekday` that a repeating todo and a reminder share, a file of its own. Derive `db::Enum` when a column stores it, and give it the methods that answer questions about its values, so a `match` on the status doesn't spread across the application:
 
 ```rust
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, db::Enum)]
@@ -310,18 +314,18 @@ impl TodoStatus {
 }
 ```
 
-Prefer an enum to a string, a boolean flag, or two optional fields that must agree.
+Prefer an enum to a string, a boolean flag, or two optional fields that must agree. Reuse a model's enum rather than writing a second one for the same values: a filter where none means all takes `Option<TodoStatus>`, not a `TodoStatusFilter` with an `All` case.
 
 ## Errors
 
-Put an error type of the application in `src/errors/`, in the file of its model, such as `errors/todo.rs` for `TitleFlagged`, or of its subject, such as `errors/moderation.rs` for `ModerationError`. An action, a service, or a handler returns it, so it lives below all of them. Give it its status next to the type, with `#[derive(Status)]` and `#[status(..)]`. Decide how an error renders and how it's reported in `with_exceptions` in `src/app.rs`, and map an error type from another crate to its status there.
+Put an error type of the application in `src/errors/`, in the file of its model, such as `errors/todo.rs` for `TitleFlagged`, or of its subject, such as `errors/moderation.rs` for `ModerationError`. An action, a service, or a handler returns it, so it lives below all of them. When it can reach a response, give it its status next to the type, with `#[derive(Status)]` and `#[status(..)]`. Decide how an error renders and how it's reported in `with_exceptions` in `src/app.rs`, and map an error type from another crate to its status there.
 
 ## Handlers
 
-A request passes through a route, a request type, and a handler. The request type validates and authorizes the input, and the handler runs one use case and returns a page, a redirect, or, in an API, a resource:
+A request passes through a route, a request type when it sends input, and a handler. The request type validates and authorizes the input, and the handler runs one use case and returns a page, a redirect, or, in an API, a resource:
 
 ```rust
-pub async fn index(user: Authenticated<User>, Valid(_): Valid<IndexTodosRequest>) -> laravel::Result<Response> {
+pub async fn index(user: Authenticated<User>) -> laravel::Result<Response> {
     let todos = Todo::latest_for(&user).paginate(15).await?;
 
     inertia::render("Todos/Index", props! { todos })
@@ -338,7 +342,9 @@ pub async fn store(Authenticated(user): Authenticated<User>, Valid(request): Val
     Ok(Redirect::route(index, ()))
 }
 
-pub async fn destroy(todo: Todo, Valid(_): Valid<DestroyTodoRequest>) -> laravel::Result<Redirect> {
+pub async fn destroy(user: Authenticated<User>, todo: Todo) -> laravel::Result<Redirect> {
+    user.authorize(TodoPolicy::delete, &todo).await?;
+
     todo.delete().await?;
 
     Ok(Redirect::route(index, ()))
@@ -380,7 +386,9 @@ Name a module in the plural. Name it in the singular when there's exactly one of
 
 Name a module after the record that its handlers read and write, never after a page or a URL.
 
-Put a resource that belongs to another one in its parent's folder, as in `http/handlers/todos/comments.rs`, and give it URLs under its parent's, such as `route.post("/todos/{todo}/comments", todos::comments::store)`. The parent's own handlers then move to `http/handlers/todos/mod.rs`, next to `pub mod comments;`. Its request types, tests, and pages follow the same path: `http/requests/todos/comments.rs`, `tests/feature/http/todos/comments.rs`, and `pages/Todos/Comments/Index.tsx`. Group the handlers of one area of the site with a route prefix in `src/routes/`, not with a folder. Nest a module only when its URL goes through its parent's ID, as `/todos/{todo}/comments` does. What belongs to the current user stays flat, with a singular name, such as `profile` or `password`.
+A file served as it is, such as `robots.txt` or an icon, goes in `public/`, with no route. A page with no model behind it, such as the landing page or a sitemap built at request time, is a singular resource named after what it serves, with one `show` handler: `landing::show` at `GET /`, `sitemap::show` at `GET /sitemap.xml`.
+
+Put a resource that belongs to another one in its parent's folder, as in `http/handlers/todos/comments.rs`, and give it URLs under its parent's, such as `route.post("/todos/{todo}/comments", todos::comments::store)`. The parent's own handlers then move to `http/handlers/todos/mod.rs`, next to `pub mod comments;`. Its request types, tests, and pages follow the same path: `http/requests/todos/comments.rs`, `tests/feature/http/todos/comments.rs`, and `pages/Todos/Comments/Index.tsx`. Nest a module only when its URL goes through its parent's ID, as `/todos/{todo}/comments` does. What belongs to the current user stays flat, with a singular name, such as `profile` or `password`.
 
 ## Request types
 
@@ -399,7 +407,7 @@ pub struct StoreTodoRequest {
 
 When an [action](#actions) runs the use case instead, convert the request into the action's input, such as `NewTodo`, and keep that `From` conversion in the request's file.
 
-Give a handler that reads no field, such as a `GET` or a `DELETE`, an empty request type too, so its authorization has one place.
+A handler that reads no field, such as a `GET` or a `DELETE`, has no request type. Its route logs the user in, and it checks a policy itself, as `destroy` does in [Handlers](#handlers).
 
 A handler's other input goes in the same file, next to its request types: a struct of route parameters, such as `ArchiveParams`, or a body that `request.json()` or `request.parse()` reads, such as `ImportedTodo`. It stays in `src/http/`, because only the handler sees it.
 
@@ -425,9 +433,12 @@ impl TodoPolicy {
 Name the policy on the request type, so Laravel Rust loads the record once, for both the policy and the handler:
 
 ```rust
-#[laravel::form]
-#[validate(authorize(TodoPolicy::delete, route("todo")))]
-pub struct DestroyTodoRequest {}
+#[laravel::form(fills = Todo)]
+#[validate(authorize(TodoPolicy::update, route("todo")))]
+pub struct UpdateTodoRequest {
+    #[validate(required, max_length = 255)]
+    pub title: String,
+}
 ```
 
 Don't write a check in an action. It runs for jobs and commands too, where no user is signed in.
@@ -540,7 +551,7 @@ route.middleware(Authenticate).group(|route| {
 });
 ```
 
-Put each middleware in its own file in `src/http/middleware/`, and attach it to a group in `src/app.rs` or to a route. Use it for work that applies to many routes, such as sharing Inertia props. A check for one handler belongs in its request type.
+Put each middleware in its own file in `src/http/middleware/`, and attach it to a group in `src/app.rs` or to a route. Use it for work that applies to many routes, such as sharing Inertia props. A check for one handler belongs in its request type, or in the handler when it has none.
 
 Attach a `Throttle` to its route or group in the route file, so the file shows each URL's limit, and a throttle for every API route to the `api` group in `src/app.rs`. A limit chosen from the request, such as from the user's plan, is a `#[middleware]` function in `src/http/middleware/`, such as `throttle_api.rs`. A `Limit` that code counts with `laravel::rate_limit`, such as failed logins, is a `const` in the module that counts it, such as `LOGIN` in `handlers/authenticated_session.rs`.
 
@@ -653,7 +664,7 @@ impl ValidationRule for ValidReachableUrls {
 
 `src/support/` holds small helpers that talk to nothing: no database, no queue, no outside system. Formatting, parsing, hashing, and signature checks fit. Each one is a function or a small type in a file named after what it does, such as `support/urls.rs` or `support/due_dates.rs`. A file named `helpers.rs`, `utils.rs`, or `common.rs` says nothing about what it holds.
 
-Before adding a helper, check that the framework doesn't have one, such as `laravel::str` or `laravel::time`. A helper that reads the database is a model function, one that writes belongs in its caller, and one that calls an outside system is a contract and a service.
+Before adding a helper, check that the framework doesn't have one, such as `laravel::str` or `laravel::time`. A helper that reads the database, or works out an answer from a model's rows, is a model function, one that writes belongs in its caller, and one that calls an outside system is a contract and a service.
 
 Put a function that only one module uses in that module. Move it to support at the second caller.
 
@@ -704,7 +715,7 @@ mod jobs;
 
 Test an action through its callers. It has no test file in `tests/feature/` and no `mod tests` of its own, because each caller's test runs it with the input that caller sends.
 
-Put a unit test in a `#[cfg(test)] mod tests` at the end of the file it tests.
+Test everything else on its own, as a unit test in a `#[cfg(test)] mod tests` at the end of its file: a policy, a model's reads, an enum, a validation rule, a resource, or a support helper, such as `TodoPolicy::delete(&user, &todo)` and `Todo::latest_for(&user)`. A unit test that needs the application, such as one that creates records, takes `#[laravel::test(app = crate::testing::create)]`, because the plain attribute looks for the `app` crate from outside. A feature test in `tests/feature/` is only for the entry points in the table.
 
 ## Decision rules
 
