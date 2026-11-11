@@ -209,7 +209,7 @@ An action can call another action, which it holds in a field, such as `complete_
 
 ## Contracts and services
 
-A contract is a trait for a system outside the application, such as a moderation API, one per file in `src/contracts/`: `contracts/moderation.rs` holds `Moderation`, with the structs it takes and returns. A service implements it in `src/services/<name>/`, with the real implementation and a fake in their own files, and a `resolve` function in `mod.rs` that picks one:
+A contract is a trait for a system outside the application, such as a moderation API, one per file in `src/contracts/`: `contracts/moderation.rs` holds `Moderation`, with the structs it takes and returns. Rust can't call an `async fn` through `dyn`, so add the `async-trait` crate and put `#[async_trait]` on the trait and on each implementation. A service implements it in `src/services/<name>/`, with the real implementation and a fake in their own files, and a `resolve` function in `mod.rs` that picks one:
 
 ```text
 src/services/moderation/
@@ -218,7 +218,23 @@ src/services/moderation/
 └── fake.rs     FakeModeration
 ```
 
-The fake lives in `src/`, not `tests/`, so a local server runs on it without the provider's credentials. Bind the contract in `src/app.rs` with `services::moderation::resolve`. Everything else asks for the trait, `Inject<dyn Moderation>`, never `Inject<OpenAiModeration>`.
+The fake lives in `src/`, not `tests/`, so a local server runs on it without the provider's credentials. `resolve` returns the real implementation when the provider's key is set, such as `OPENAI_API_KEY` in the `OpenAi` section of `config/services.rs`, and the fake otherwise. `src/app.rs` binds it with `singleton_as`:
+
+```rust
+// src/services/moderation/mod.rs
+pub async fn resolve(container: Container) -> laravel::Result<Arc<dyn Moderation>> {
+    //
+}
+
+// src/app.rs
+.with_services(|app| {
+    app.singleton_as(services::moderation::resolve);
+})
+```
+
+Everything else asks for the trait, `Inject<dyn Moderation>`, never `Inject<OpenAiModeration>`.
+
+Tests always run on the fake: `for_testing` in `src/testing.rs` ignores `.env`, so the key is never set there. Don't set it for tests. Test the real implementation with unit tests at the end of its own file, such as `services/moderation/openai.rs`.
 
 Give every third-party API a contract and a service, however the application calls it: `laravel::http::client`, the provider's SDK, or gRPC. Call `laravel::http::client` directly only for a URL that comes from data, such as a link a user pasted or a customer's webhook. Use Laravel Rust's own fakes for the queue, storage, mail, and events.
 
@@ -663,6 +679,8 @@ impl ValidationRule for ValidReachableUrls {
 }
 ```
 
+A rule that needs an outside system calls its contract, as in `laravel::resolve::<dyn CrateRegistry>()`. When the system is down, the field fails with a message to try again, never a server error.
+
 ## Support
 
 `src/support/` holds small helpers that talk to nothing: no database, no queue, no outside system. Formatting, parsing, hashing, and signature checks fit. Each one is a function or a small type in a file named after what it does, such as `support/urls.rs` or `support/due_dates.rs`. A file named `helpers.rs`, `utils.rs`, or `common.rs` says nothing about what it holds.
@@ -718,7 +736,7 @@ mod jobs;
 
 Test an action through its callers. It has no test file in `tests/feature/` and no `mod tests` of its own, because each caller's test runs it with the input that caller sends.
 
-Test everything else on its own, as a unit test in a `#[cfg(test)] mod tests` at the end of its file: a policy, a model's reads, an enum, a validation rule, a resource, or a support helper, such as `TodoPolicy::delete(&user, &todo)` and `Todo::latest_for(&user)`. A unit test that needs the application, such as one that creates records, takes `#[laravel::test(app = crate::testing::create)]` and an `Application` argument, such as `_app: Application`, because the plain attribute looks for the `app` crate from outside. A feature test in `tests/feature/` is only for the entry points in the table.
+Test everything else on its own, as a unit test in a `#[cfg(test)] mod tests` at the end of its file: a policy, a model's reads, an enum, a validation rule, a resource, a service's real implementation, or a support helper, such as `TodoPolicy::delete(&user, &todo)` and `Todo::latest_for(&user)`. A unit test that needs the application, such as one that creates records, takes `#[laravel::test(app = crate::testing::create)]` and an `Application` argument, such as `_app: Application`, because the plain attribute looks for the `app` crate from outside. A feature test in `tests/feature/` is only for the entry points in the table.
 
 ## Decision rules
 
