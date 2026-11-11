@@ -465,7 +465,7 @@ impl From<Todo> for TodoResource {
 }
 ```
 
-A page gets no resource. Its handler passes the models as they are, as in `props! { todos }`, and changes the props right there only when the page needs something else. A value the model doesn't hold becomes a prop of its own, such as `can_delete` or the IDs of the todos the user liked. A column the page mustn't receive, such as a heavy body on a list, is left out by mapping the rows to the fields the page shows.
+A page gets no resource. Its handler passes the models as they are, as in `props! { todos }`, and changes the props right there only when the page needs something else. A value the model doesn't hold becomes a prop of its own, such as `can_delete` or the IDs of the todos the user liked. A column the page mustn't receive, such as a heavy body on a list, is left out by mapping the rows to the fields the page shows, with `json!` in the handler: `.map(|post| json!({ "title": post.title, "slug": post.slug }))`. Never map them into a struct of their own, such as a `PostSummary`, even when two handlers show the same fields.
 
 A page's head metadata follows the same split. Defaults and error pages go in `with_head` in `src/app.rs`, and a title known ahead of time goes on its route or group with `.with_head(..)`. A handler adds metadata from the request with `head::merge(..)`. When a model describes its own page, write `From<&Todo> for Head` in `http/resources/todo.rs`, not in the model, so the handler calls `head::merge(&todo)`. A `Schema` struct for structured data, such as `JobPosting`, goes in `http/resources/<model>.rs` too, in the file of the model it describes.
 
