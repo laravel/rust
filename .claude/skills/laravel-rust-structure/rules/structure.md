@@ -30,7 +30,7 @@ This is the whole application, one line per folder, with what goes inside. The s
 │       ├── app.tsx            the entry of the frontend
 │       ├── pages/             one page per handler action: Todos/Index.tsx; Error.tsx for every error
 │       ├── components/    +   the components that two pages or more use: TodoRow.tsx
-│       │   └── ui/        +   the primitives that know nothing of the application: Button.tsx
+│       │   └── ui/        +   the primitives that know nothing of the application: Button.tsx, Input.tsx, InputError.tsx
 │       ├── layouts/       +   the layouts that pages share: AppLayout.tsx
 │       ├── hooks/         +   the hooks that two components or more use, one per file: useTodoFilter.ts
 │       ├── lib/           +   small helpers that talk to nothing, one file per subject: dates.ts
@@ -262,7 +262,7 @@ impl Todo {
 
 The owner declares the other side, `#[has_many] pub todos: HasMany<Todo>` on `User`. Give each foreign key between two models a relation on both of them: `#[belongs_to]` on the model with the key, and `#[has_many]` or `#[has_one]` on the owner. Use `#[belongs_to_many]` for a join table. A relation can't share a column's name, so name it after what it holds.
 
-Write a read of one line where it's needed. Put a read that orders, limits, or joins in an associated function of the model, such as `Todo::latest_for(&user)`. It returns the query, and its caller runs it. A handler paginates it, as in `Todo::latest_for(&user).paginate(15)`, because the page comes from the request.
+Write a read of one line where it's needed. Put a read that orders, limits, or joins in an associated function of the model, such as `Todo::latest_for(&user)`. It returns the query, and its caller runs it. A handler paginates it, as in `Todo::latest_for(&user).paginate(15)`, because the page comes from the request. A read that answers a question rather than listing rows, such as `user.follows(&other)` returning a `bool`, is an async method of the model that returns the answer.
 
 Re-export the model with its factory, `pub use todo::{Todo, TodoFactory};`, as the skeleton does for `User`.
 
@@ -718,7 +718,7 @@ mod jobs;
 
 Test an action through its callers. It has no test file in `tests/feature/` and no `mod tests` of its own, because each caller's test runs it with the input that caller sends.
 
-Test everything else on its own, as a unit test in a `#[cfg(test)] mod tests` at the end of its file: a policy, a model's reads, an enum, a validation rule, a resource, or a support helper, such as `TodoPolicy::delete(&user, &todo)` and `Todo::latest_for(&user)`. A unit test that needs the application, such as one that creates records, takes `#[laravel::test(app = crate::testing::create)]`, because the plain attribute looks for the `app` crate from outside. A feature test in `tests/feature/` is only for the entry points in the table.
+Test everything else on its own, as a unit test in a `#[cfg(test)] mod tests` at the end of its file: a policy, a model's reads, an enum, a validation rule, a resource, or a support helper, such as `TodoPolicy::delete(&user, &todo)` and `Todo::latest_for(&user)`. A unit test that needs the application, such as one that creates records, takes `#[laravel::test(app = crate::testing::create)]` and an `Application` argument, such as `_app: Application`, because the plain attribute looks for the `app` crate from outside. A feature test in `tests/feature/` is only for the entry points in the table.
 
 ## Decision rules
 
