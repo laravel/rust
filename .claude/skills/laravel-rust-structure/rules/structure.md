@@ -13,7 +13,8 @@ This is the whole application, one line per folder, with what goes inside. The s
 ```text
 .
 ├── database/
-│   └── migrations/            one file per schema change, written by make:migration
+│   ├── migrations/            one file per schema change, written by make:migration
+│   └── seeders/               one file per seeder, using the model factories: posts in posts.rs; mod.rs holds the default database seeder
 ├── public/                    the files served as they are: favicon.ico, robots.txt
 ├── resources/
 │   ├── css/                   the stylesheet
@@ -33,7 +34,7 @@ This is the whole application, one line per folder, with what goes inside. The s
 │       ├── layouts/       +   the layouts that pages share: AppLayout.tsx
 │       ├── hooks/         +   the hooks that two components or more use, one per file: useTodoFilter.ts
 │       ├── lib/           +   small helpers that talk to nothing, one file per subject: dates.ts
-│       └── types/         +   the TypeScript shape of each model a page receives: todo.ts, and shared.ts for the props that HandleInertiaRequests shares
+│       └── types/         +   the TypeScript shape of each model a page receives: todo.ts, shared.ts for the props that HandleInertiaRequests shares, and one file per other shape that pages share: pagination.ts
 ├── storage/                   the files the application writes: app/public for uploads anyone may download, app/private for the rest, logs/
 ├── tests/
 │   └── feature/           +   one test crate that mirrors src/
@@ -137,7 +138,7 @@ Make a module `pub` when callers need its functions, as with `crate::support::ur
 | Action input | What it holds | `NewTodo` |
 | Handler module | Plural resource, or singular when there's one per user or per parent | `todos`, `profile`, `todos::status` |
 | Handler | One of the seven resource actions, never another verb | `index`, `create`, `store`, `show`, `edit`, `update`, `destroy` |
-| Request type | Action, resource, `Request` | `StoreTodoRequest`, `UpdateTodoRequest`, `StoreApiTodoRequest` |
+| Request type | Action, resource, `Request` | `IndexTodoRequest`, `StoreTodoRequest`, `UpdateTodoRequest`, `StoreApiTodoRequest` |
 | Resource | Noun and `Resource` | `TodoResource` |
 | Session state | What the session holds | `TodoFilter` |
 | Request guard | What it reads, in the plural | `ApiTokens` |
@@ -445,7 +446,7 @@ Don't write a check in an action. It runs for jobs and commands too, where no us
 
 ## Resources
 
-A resource shapes the body of a JSON API response, in `src/routes/api.rs`. Put it in `src/http/resources/`, in the file of its model, such as `http/resources/todo.rs`. It lists each field that leaves the server, so a new column never reaches the API's clients by accident, and it holds the values derived for them:
+Resources are for APIs. Every API response that has a body returns a resource: a handler of a route in `src/routes/api.rs` never returns a model, a `json!` value, or a struct of its own. A response with no body, such as a `204 No Content` from `destroy`, needs no resource. A resource shapes the body of a JSON API response. Put it in `src/http/resources/`, in the file of its model, such as `http/resources/todo.rs`. It lists each field that leaves the server, so a new column never reaches the API's clients by accident, and it holds the values derived for them:
 
 ```rust
 #[derive(Serialize)]
@@ -464,7 +465,7 @@ impl From<Todo> for TodoResource {
 }
 ```
 
-Write a resource for a page only when it needs values that the model doesn't hold, such as a formatted due date or a permission, and a method on the model can't give them.
+A page gets no resource. Its handler passes the models as they are, as in `props! { todos }`, and changes the props right there only when the page needs something else. A value the model doesn't hold becomes a prop of its own, such as `can_delete` or the IDs of the todos the user liked. A column the page mustn't receive, such as a heavy body on a list, is left out by mapping the rows to the fields the page shows.
 
 A page's head metadata follows the same split. Defaults and error pages go in `with_head` in `src/app.rs`, and a title known ahead of time goes on its route or group with `.with_head(..)`. A handler adds metadata from the request with `head::merge(..)`. When a model describes its own page, write `From<&Todo> for Head` in `http/resources/todo.rs`, not in the model, so the handler calls `head::merge(&todo)`. A `Schema` struct for structured data, such as `JobPosting`, goes in `http/resources/<model>.rs` too, in the file of the model it describes.
 
@@ -635,7 +636,7 @@ async fn prune(console: &mut Console) -> laravel::Result<()> {
 
 Write a command as a function, which Laravel Rust discovers. Write a command struct, `#[derive(clap::Parser)]`, only when its input needs one, in the same file, and register it in `src/app.rs` with `add`.
 
-Laravel Rust has no seeders. Write seed data as a command that uses the model factories, `db:seed` as `seed` in `console/db.rs`, not as a file in `database/seeders/`.
+Write seed data as a `#[seeder]` function in `database/seeders/`, using the model factories. Give each seeder its own file, named like the seeder, such as `posts` in `seeders/posts.rs`. The default `database` seeder in `seeders/mod.rs` calls the others in order.
 
 Register scheduled tasks in the `#[schedule::tasks]` function in `src/console/mod.rs`:
 
