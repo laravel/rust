@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -20,6 +21,19 @@ pub fn configure() -> ApplicationBuilder {
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");
+        })
+        .with_exceptions(|exceptions, _| {
+            exceptions.respond(|response, _error, request| {
+                // Send Inertia visits whose page expired back to the form instead of showing the 419 page...
+                if response.status() == 419 && request.header("X-Inertia").is_some() {
+                    return Redirect::back()
+                        .status(303)
+                        .with("notice", "The page expired. Please try again.")
+                        .into_response();
+                }
+
+                response
+            });
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
