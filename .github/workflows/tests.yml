@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [1.x]
   pull_request:
 
 permissions:
@@ -73,7 +73,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: omega
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/1.x' }}
 
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
