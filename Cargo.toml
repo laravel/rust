@@ -10,7 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { path = "../rust-framework", features = ["database-postgres"] }
+laravel-rust = { path = "../rust-framework", features = ["database-postgres", "redis", "sqs"] }
 laravel-rust-package = { path = "../rust-package" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
