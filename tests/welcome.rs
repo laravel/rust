@@ -18,6 +18,6 @@ async fn unknown_pages_render_the_error_page(app: Application) {
         .assert_not_found()
         .assert_inertia()
         .component("Error")
-        .equals("status", 404)
-        .equals("message", "Not Found");
+        .equals("exception.status", 404)
+        .equals("exception.message", "Not Found");
 }
