@@ -25,6 +25,5 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
-# Keep file and line numbers in production backtraces too. Line tables don't slow the binary down.
 [profile.release]
 debug = "line-tables-only"
