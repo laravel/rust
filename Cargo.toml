@@ -24,3 +24,11 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Release builds keep the application's function names for stack traces, such as on Laravel Cloud's
+# exceptions page. Dependencies leave out debug info, which would make the binary several times larger.
+[profile.release]
+debug = "limited"
+
+[profile.release.package."*"]
+debug = false
