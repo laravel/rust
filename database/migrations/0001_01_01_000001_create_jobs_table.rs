@@ -7,9 +7,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.string("queue").index();
             table.long_text("payload");
             table.integer("attempts").default(0);
-            table.big_integer("reserved_at").nullable();
-            table.big_integer("available_at");
-            table.big_integer("created_at");
+            table.timestamp("reserved_at").nullable();
+            table.timestamp("available_at");
+            table.timestamp("created_at");
         })
         .await?;
 
@@ -21,7 +21,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.string("queue");
             table.long_text("payload");
             table.long_text("error");
-            table.big_integer("failed_at");
+            table.timestamp("failed_at");
         })
         .await
 }
