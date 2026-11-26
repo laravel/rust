@@ -17,7 +17,7 @@ Laravel handles the work that most web applications share, such as:
 
 ## Getting started
 
-For now, the skeleton depends on the framework through sibling paths, so clone [`laravel/rust-framework`](https://github.com/laravel/rust-framework) and [`laravel/rust-package`](https://github.com/laravel/rust-package) next to this repository, then run these commands from this directory:
+For now, the skeleton depends on the framework through sibling paths, so clone [`laravel/rust-framework`](https://github.com/laravel/rust-framework) next to this repository, then run these commands from this directory:
 
 ```bash
 cp .env.example .env
