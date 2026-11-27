@@ -12,6 +12,7 @@ Consult `<docs>/inertia.md` (via `.agents/skills/writing-laravel-rust-apps/scrip
 - `resources/js/app.tsx` — Inertia client entry point.
 - `resources/js/pages/` — Page components matching `inertia::render("Posts/Index", ...)` → `resources/js/pages/Posts/Index.tsx`.
 - `resources/js/pages/Error.tsx` — Custom Inertia error page.
+- Put reusable components in `resources/js/components/`, layouts in `resources/js/layouts/`, and shared types in `resources/js/types/`. Keep types used by only one page in the page file.
 - `resources/views/app.html` — Root HTML template.
 - `resources/css/app.css` — Tailwind CSS v4 entry point.
 - `src/http/middleware/handle_inertia_requests.rs` — Shared props, root view, error page, and asset versioning.
@@ -20,7 +21,9 @@ Consult `<docs>/inertia.md` (via `.agents/skills/writing-laravel-rust-apps/scrip
 
 - Render pages from `web` routes using `inertia::render("Resource/Page", props! { ... })`. Inertia routes must run `HandleInertiaRequests` (registered on the `web` middleware group in `src/app.rs`).
 - Pass only the props the page needs—avoid dumping sensitive columns (like password hashes or tokens) into serialized props.
-- Use `HandleInertiaRequests::share` for data needed on every page (authenticated user summary, app name, flash messages).
+- Use `HandleInertiaRequests::share` for shared props, such as an authenticated user summary or the app name.
+- For a one-time message after a form submission, call `inertia::flash` before returning the redirect. Read the message from `usePage().flash` and check its type before rendering it, for example with `typeof toast === 'string'`.
+- The starter's `props.status` comes from session flash, such as a notice set with `Redirect::with` before Inertia middleware runs. See `inertia.md#expired-pages` in the installed docs for that pattern.
 - Return `Redirect::route(...)` or `Redirect::to(...)` after `POST`/`PUT`/`PATCH`/`DELETE` handlers so Inertia follows the redirect cleanly. Validation errors automatically redirect back with errors attached to the form.
 
 ## React, Inertia v3 & Tailwind v4 Conventions
