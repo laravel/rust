@@ -1,8 +1,2 @@
 [build]
 build-dir = "{cargo-cache-home}/build/laravel-rust"
-
-# The framework names this registry on its dependencies, and Cargo needs it defined even to build from paths.
-# New apps copy this file, so they build outside the workspace.
-[registries.pilot]
-index = "sparse+https://pilot.laravel.cloud/cargo/index/"
-credential-provider = "cargo:token"
