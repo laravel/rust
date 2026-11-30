@@ -10,7 +10,7 @@ fn database(env: &Env) -> Database {
             "postgres",
             ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
         )
-        .apply_database_url(env);
+        .apply_env(env);
 
     database
 }

@@ -2,50 +2,33 @@
 
 ## About Laravel
 
-Laravel for Rust is a full-stack web application framework. Every web application needs routing, sessions, a database, queues, and tests. Laravel provides them, so you can spend your time on what your application does. This repository is the application skeleton that new applications start from, set up with [Inertia](../rust-framework/docs/inertia.md), React, TypeScript, Tailwind, and [Vite Plus](https://viteplus.dev/).
+Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
 
-Laravel handles the work that most web applications share, such as:
+- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
+- Expressive [request validation](https://laravel.com/rust/docs/validation).
+- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
+- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
+- [Robust background job processing](https://laravel.com/rust/docs/queues).
+- [Concurrent task management](https://laravel.com/rust/docs/tasks).
+- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
+- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- Modern full-stack frontend integration with [Inertia](https://laravel.com/rust/docs/inertia).
 
-- [Routing](../rust-framework/docs/routing.md) to async handlers, with [middleware](../rust-framework/docs/middleware.md) and [rate limiting](../rust-framework/docs/rate-limiting.md).
-- A [service container](../rust-framework/docs/container.md) that injects services into handlers, commands, and listeners.
-- Several back ends for [session](../rust-framework/docs/session.md) and [cache](../rust-framework/docs/cache.md) storage.
-- [Models](../rust-framework/docs/models.md) and a [query builder](../rust-framework/docs/queries.md) for PostgreSQL, MySQL, and SQLite.
-- [Schema migrations](../rust-framework/docs/migrations.md) that run unchanged on each of those databases.
-- [Background jobs](../rust-framework/docs/queues.md) on a database, Redis, or Amazon SQS.
-- [Real-time event broadcasting](../rust-framework/docs/broadcasting.md).
-- [Inertia pages](../rust-framework/docs/inertia.md) with server-side rendering.
-
-## Getting started
-
-For now, the skeleton depends on the framework through sibling paths. Follow the [workspace setup](https://github.com/laravel/omega-workspace#setup) to clone the projects together, then run these commands from this directory:
-
-```bash
-cp .env.example .env
-cargo run -- key:generate
-npm install
-npm run dev
-```
-
-The [installation guide](../rust-framework/docs/installation.md) covers the required Rust and Node.js versions, setting up your database, and running your application in production.
-
-Your Laravel applications share their compiled dependencies in `~/.cargo/build/laravel-omega`, as `.cargo/config.toml` sets, and each application keeps its own binaries in `target/`. A new application's first build reuses what the others compiled, so each application takes megabytes of disk space instead of gigabytes. To free the space, run `cargo clean` in any application. In CI, set `CARGO_BUILD_BUILD_DIR=target/build` so that a cache of `target/` keeps every artifact.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
 ## Learning Laravel
 
-The [Laravel documentation](../rust-framework/docs/README.md) covers each part of the framework, with examples from real applications. If you're new to Laravel, start with [Installation](../rust-framework/docs/installation.md) and [Directory structure](../rust-framework/docs/structure.md), then build your first page with [Routing](../rust-framework/docs/routing.md) and [Inertia](../rust-framework/docs/inertia.md).
+Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
-## Contributing
+## Code of Conduct
 
-Thank you for considering contributing to Laravel! You can find the contribution guide in the [Laravel documentation](https://laravel.com/docs/contributions).
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-## Code of conduct
+## Security Vulnerabilities
 
-To keep the Laravel community welcoming to all, please review and follow the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an email to [security@laravel.com](mailto:security@laravel.com). We address all security vulnerabilities promptly.
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
 ## License
 
-Laravel is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
