@@ -7,7 +7,7 @@ interface Props {
     laravelVersion: string;
 }
 
-const docs = 'https://github.com/laravel/rust-framework/tree/0.x/docs';
+const docs = 'https://laravel.com/rust/docs';
 
 export default function Welcome({ laravelVersion }: Props) {
     return (

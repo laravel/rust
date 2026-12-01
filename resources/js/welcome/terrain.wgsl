@@ -1,7 +1,3 @@
-// A field of points laid out on a grid that flows toward the camera. Each point
-// rides a ridged noise terrain shaped like a valley. Everything derives from
-// instance_index and time, so no buffers exist.
-
 struct Params {
   resolution: vec2f,
   time: f32,
@@ -87,7 +83,6 @@ struct VertexOut {
   let up = relative.y * cos(PITCH) + relative.z * sin(PITCH);
   let ndc = vec2f(relative.x * FOCAL / params.aspect, up * FOCAL) / depth;
 
-  // Fade in from the horizon and out before points reach the camera, which hides the wrap.
   let far = 1.0 - smoothstep(DEPTH * 0.45, DEPTH, z);
   let near = smoothstep(NEAR + 1.0, NEAR + 9.0, z);
   let height = clamp(crest * 1.25, 0.0, 1.0);
@@ -98,7 +93,9 @@ struct VertexOut {
   out.alpha = far * near * (0.45 + height * 0.55) * params.intro;
 
   let size = clamp(11.0 / depth, 0.9, 3.6) * params.pixelRatio;
+
   out.position = vec4f(ndc + corner * size / params.resolution, 0.0, 1.0);
+
   if (depth <= 0.1) {
     out.position = vec4f(2.0, 2.0, 0.0, 1.0);
   }
