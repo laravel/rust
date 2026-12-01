@@ -5,15 +5,17 @@ description: Builds and refactors Laravel for Rust application code using the in
 
 # Writing Laravel for Rust Applications
 
-## 1. Consult the Installed Framework Docs
+## 1. Consult the Version-Matched Framework Docs
 
-The `laravel-rust` crate bundles the complete Markdown documentation for the exact version this application depends on. Always check the relevant guide before using or changing a framework API—never guess from Laravel PHP or other Rust frameworks.
+Always check the relevant guide for the installed `laravel-rust` version before using or changing a framework API—never guess from Laravel PHP or other Rust frameworks.
 
 Locate the docs directory for this project:
 
 ```sh
 .agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh
 ```
+
+The script uses the framework checkout’s `docs/` directory when available. For a published crate, it downloads the guides from the exact Git revision recorded by Cargo and caches them under `${XDG_CACHE_HOME:-$HOME/.cache}/laravel-rust/docs/`. Only the first lookup for each revision needs network access once Cargo has fetched the dependencies.
 
 Start with `<docs>/documentation.md` for the full table of contents, or open the guide you need directly:
 
