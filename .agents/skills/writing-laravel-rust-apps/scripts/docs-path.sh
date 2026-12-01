@@ -42,14 +42,20 @@ if not (docs / "documentation.md").is_file():
             sys.exit(f"Could not fetch framework guides from {url}")
 
         guides = Path(staging) / source
-        if not (guides / "documentation.md").is_file():
+        index = guides / "documentation.md"
+        if not index.is_file():
             sys.exit(f"Framework guide index missing from {url}")
-        try:
-            guides.rename(docs)
-        except OSError:
-            # Another invocation may have populated the cache during the download.
-            if not (docs / "documentation.md").is_file():
-                raise
+
+        # Publish the index last so concurrent readers only accept a complete set of guides.
+        for folder, _, files in os.walk(guides):
+            folder = Path(folder)
+            destination = docs / folder.relative_to(guides)
+            destination.mkdir(parents=True, exist_ok=True)
+            for name in files:
+                guide = folder / name
+                if guide != index:
+                    guide.replace(destination / name)
+        index.replace(docs / index.name)
 
 print(docs)
 '
