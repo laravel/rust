@@ -30,6 +30,7 @@ Put reusable components in `resources/js/components/`, layouts in `resources/js/
 ## React, Inertia v3 & Tailwind v4 Conventions
 
 - Type every page component's props explicitly to match the Rust `props! { ... }` payload.
+- Because `resources/js/app.tsx` enables `serverHead: true`, manage page titles, descriptions, and social metadata on the server with `laravel::head` (`head::merge`, see `<docs>/head.md`). Do not add Inertia's client-side `title` callback or a duplicate `<title>` inside Inertia's `<Head>` component.
 - Always use Inertia's `<Link>` component (not `<a>` tags) for internal links so navigation stays client-side.
 - Prefer Inertia's `<Form>` component from `@inertiajs/react` for form submissions (it handles CSRF, validation errors, `processing`, and resets cleanly). Use `useForm` only when you need programmatic control, and never submit raw `<form>` elements without Inertia.
 - Always handle the initial `undefined` state with a loading or skeleton state when rendering deferred props.
