@@ -17,6 +17,7 @@ const SPEED = 0.55;
 const CAMERA_Y = 2.6;
 const PITCH = 0.2;
 const FOCAL = 1.6;
+const MAX_DOT = 3.6;
 const RED = vec3f(0.961, 0.188, 0.012);
 const EMBER = vec3f(0.55, 0.09, 0.03);
 
@@ -72,6 +73,13 @@ struct VertexOut {
   let z = fract(((row + jitter.y) / params.rows * DEPTH - travel) / DEPTH) * DEPTH + NEAR;
   let ground = vec2f(x, z + travel);
 
+  // Height only moves a particle closer, so one outside the view at height 0 never comes into it.
+  // Skip its noise: on a portrait screen that's most of them.
+  let deepest = z * cos(PITCH) + CAMERA_Y * sin(PITCH);
+  if (abs(x) * FOCAL / params.aspect > deepest * (1.0 + MAX_DOT * params.pixelRatio / params.resolution.x)) {
+    return VertexOut(vec4f(2.0, 2.0, 0.0, 1.0), corner, vec3f(0.0), 0.0);
+  }
+
   // Low in the middle so the card sits in a valley, mountains toward the sides.
   let sides = smoothstep(1.5, 13.0, abs(x));
   let crest = ridges(ground * 0.16);
@@ -92,7 +100,7 @@ struct VertexOut {
   out.color = mix(EMBER, RED, smoothstep(0.2, 0.7, height));
   out.alpha = far * near * (0.45 + height * 0.55) * params.intro;
 
-  let size = clamp(11.0 / depth, 0.9, 3.6) * params.pixelRatio;
+  let size = clamp(11.0 / depth, 0.9, MAX_DOT) * params.pixelRatio;
 
   out.position = vec4f(ndc + corner * size / params.resolution, 0.0, 1.0);
 
