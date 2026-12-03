@@ -1,0 +1,4 @@
+# `laravel::db::migrations!` includes migrations with absolute `#[path]`s inside generated
+# modules, which rust-analyzer resolves incorrectly. rustc (and `cargo check`) handle them fine.
+[diagnostics]
+disabled = ["E0583"]
