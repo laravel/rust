@@ -72,7 +72,7 @@ struct VertexOut {
   let z = fract(((row + jitter.y) / params.rows * DEPTH - travel) / DEPTH) * DEPTH + NEAR;
   let ground = vec2f(x, z + travel);
 
-  // Low in the middle so the card sits in a valley, mountains toward the sides.
+  // A valley in the middle, mountains toward the sides.
   let sides = smoothstep(1.5, 13.0, abs(x));
   let crest = ridges(ground * 0.16);
   let y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
