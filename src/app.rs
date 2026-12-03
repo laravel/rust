@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, OgType, Robots};
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -18,6 +19,15 @@ pub fn configure() -> ApplicationBuilder {
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");
+        })
+        .with_head(|head, config| {
+            head.defaults(
+                Head::new()
+                    .canonical()
+                    .og_type(OgType::Website)
+                    .og_site_name(&config.app.name),
+            );
+            head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
