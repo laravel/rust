@@ -93,7 +93,7 @@ This keeps every handler module small, predictable, and easy to navigate.
 
 A handler should read like a short summary of the HTTP exchange:
 
-1. Receive typed inputs via handler arguments: route model binding (`post: Post`), validated body input (`Valid(input): Valid<NewPost>` with `#[laravel::input]`; body only, or `request.parse()`), query parameters (`Query(filters): Query<PostFilters>` with `#[laravel::query]`; query string only, or `request.query()`), authenticated user (`Authenticated(user): Authenticated<User>`), or container services (`Inject(billing): Inject<Billing>`).
+1. Receive typed inputs via handler arguments: route model binding (`post: Post`), validated body input (`Valid(input): Valid<NewPost>` with `#[laravel::input]`; body only, or `request.parse()`), query parameters (`Query(filters): Query<PostFilters>` with `#[laravel::query]`; query string only, or `request.query()`), authenticated user (`Authenticated(user): Authenticated<User>`), or container services (`billing: Inject<Billing>`).
 2. Authorize via policies/gates or `#[validate(...)]` rules on the input struct.
 3. Perform the action—a model operation (`create!`, `update!`, `delete`), a focused domain function/service, or dispatching a job/event/mail.
 4. Return the response—`inertia::render(...)`, `redirect!(...)`, or JSON.
