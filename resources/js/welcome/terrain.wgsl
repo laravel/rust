@@ -72,12 +72,10 @@ struct VertexOut {
   let z = fract(((row + jitter.y) / params.rows * DEPTH - travel) / DEPTH) * DEPTH + NEAR;
   let ground = vec2f(x, z + travel);
 
-  // A valley in the middle, mountains toward the sides.
   let sides = smoothstep(1.5, 13.0, abs(x));
   let crest = ridges(ground * 0.16);
   let y = (crest * (0.7 + sides * 4.6) + sides * 1.6) * params.intro;
 
-  // Camera at (0, CAMERA_Y, 0), looking down +z and pitched toward the ground.
   let relative = vec3f(x, y - CAMERA_Y, z);
   let depth = relative.z * cos(PITCH) - relative.y * sin(PITCH);
   let up = relative.y * cos(PITCH) + relative.z * sin(PITCH);
@@ -99,6 +97,7 @@ struct VertexOut {
   if (depth <= 0.1) {
     out.position = vec4f(2.0, 2.0, 0.0, 1.0);
   }
+
   return out;
 }
 
