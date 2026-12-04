@@ -28,8 +28,6 @@ Consult the installed framework docs (locate via `node .agents/skills/writing-la
 // src/models/post.rs (alongside Post and PostFactory)
 use laravel::auth::policy;
 
-use crate::models::{Post, User};
-
 pub struct PostPolicy;
 
 #[policy]
