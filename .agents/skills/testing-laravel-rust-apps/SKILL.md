@@ -133,7 +133,7 @@ Available job outcome assertions: `assert_succeeded`, `assert_released`, `assert
 
 ### Scheduled Tasks & Domain Actions
 
-Never invoke `schedule:run` in tests. Instead, have your schedule dispatch a job or call a plain async function/service, and invoke that job (`app.job(...)`) or function directly inside a `#[laravel::test]` with `_app: Application` (or `app: Application` if you also use `app.travel(...)` or `app.resolve::<T>()`).
+Never invoke `schedule:run` in tests. Instead, have your schedule dispatch a job or call a plain async function/service, and invoke that job (`app.job(...)`) or function directly inside a `#[laravel::test]` with `_app: Application` (or `app: Application` if you call `app.job(...)`, `app.travel(...)`, or `app.resolve::<T>()`).
 
 ### Time-Dependent Behavior
 
