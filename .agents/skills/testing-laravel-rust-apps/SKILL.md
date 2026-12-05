@@ -32,7 +32,7 @@ Each test gets an isolated `Application` and (with `refresh_database()` in `src/
 ```rust
 use app::jobs::ProcessPost;
 use app::mail::PostPublished;
-use app::models::{Post, User};
+use app::models::User;
 use laravel::{mail, queue};
 use laravel::testing::prelude::*;
 
