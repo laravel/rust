@@ -9,15 +9,13 @@ Follow these steps in order whenever upgrading `laravel-rust` in a Laravel for R
 
 ## 1. Record the Current Version
 
-Check the currently resolved version of `laravel-rust` before changing `Cargo.toml` or `Cargo.lock`:
+Read the framework version from the application's direct dependencies before editing `Cargo.toml`.
 
 ```sh
-cargo pkgid laravel-rust
+cargo tree --depth 1
 ```
 
-(If `Cargo.lock` does not exist yet or the application itself is named `laravel-rust`, check the `laravel-rust` entry in `Cargo.toml` and `Cargo.lock` directly.)
-
-Note this starting version so you know which release sections of the upgrade guide apply, and check whether `laravel-rust` resolves to a local `path+file://...` override (for example, via `.cargo/config.local.toml`, `.cargo/config.toml`, or `[patch.crates-io]` in `Cargo.toml`).
+Find the `laravel-rust` dependency under the application. Note its version so you know which release sections of the upgrade guide apply. A local path beside the dependency indicates an override (for example, via `.cargo/config.local.toml`, `.cargo/config.toml`, or `[patch.crates-io]` in `Cargo.toml`).
 
 ## 2. Upgrade `laravel-rust`
 
@@ -26,21 +24,23 @@ If `laravel-rust` is **not** locally patched via `[patch.crates-io]`:
 1. Find the latest published version on crates.io (or use the specific version the user asked for, such as `0.2.0`):
 
 ```sh
-cargo info laravel-rust
+cargo search laravel-rust --limit 1 --registry crates-io
 ```
 
 2. Update the `laravel-rust` dependency:
-   - For a patch upgrade within the same `0.x` minor series (for example, `0.1.5` → `0.1.6`), `cargo update -p laravel-rust` is enough.
-   - For a minor or major upgrade across `0.x` series (for example, `0.1` → `0.2`), Cargo's semver rules will **not** cross minor versions automatically—update the `version` requirement in `Cargo.toml` (for example, `version = "0.2"`), preserving the application's existing `features = [...]` and any `default-features` setting, and then update the lockfile:
+   - For a patch upgrade within the same `0.x` minor series (for example, `0.1.5` → `0.1.6`), keep the existing version requirement.
+   - For a minor or major upgrade across `0.x` series (for example, `0.1` → `0.2`), Cargo's semver rules will **not** cross minor versions automatically—update the `version` requirement in `Cargo.toml` (for example, `version = "0.2"`), preserving the application's existing `features = [...]` and any `default-features` setting, before updating the lockfile.
 
-```sh
-cargo update -p laravel-rust
-```
+   Update the crates.io dependency in the lockfile.
+
+   ```sh
+   cargo update -p 'https://github.com/rust-lang/crates.io-index#laravel-rust'
+   ```
 
 3. Confirm the newly resolved version:
 
 ```sh
-cargo pkgid laravel-rust
+cargo tree --depth 1
 ```
 
 If `laravel-rust` uses a local `[patch.crates-io]` override pointing at a local framework checkout, do not overwrite it unless the user explicitly asks to switch off the local patch; proceed directly to reading the patched checkout's `docs/upgrade.md`.
