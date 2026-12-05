@@ -17,6 +17,16 @@ Laravel for Rust is a full-stack web framework built for ambitious applications.
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Setting up a cloned application
+
+Install Rust 1.99 or later and a Node.js version supported by `package.json`. Start PostgreSQL locally. The default connection uses the `postgres` user and the `laravel` database. If your connection differs, set `DATABASE_URL` in your environment or copy `.env.example` to `.env` and edit it before running setup.
+
+```shell
+npm run setup
+```
+
+Setup creates `.env` when needed, generates a missing application key, compiles the application, runs pending migrations, installs frontend dependencies, and builds the assets. Then run `npm run dev` to start the development server, queue worker, and Vite.
+
 ## Learning Laravel
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
