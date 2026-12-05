@@ -25,7 +25,7 @@ export default function Welcome({ laravelVersion }: Props) {
                     <a
                         href={docs}
                         target="_blank"
-                        className="font-medium text-zinc-400 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
+                        className="font-medium text-zinc-700 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
                     >
                         Documentation
                     </a>
