@@ -19,15 +19,21 @@ Start with `<docs>/documentation.md` for the full table of contents, or open the
 
 | Topic | Guide |
 | --- | --- |
-| App layout, config, prelude | `structure.md`, `configuration.md`, `prelude.md` |
-| Routing, handlers, middleware, requests, responses | `routing.md`, `handlers.md`, `middleware.md`, `requests.md`, `responses.md`, `urls.md` |
+| App layout, config, prelude, container, request context, lifecycle | `structure.md`, `configuration.md`, `prelude.md`, `container.md`, `context.md`, `lifecycle.md` |
+| Local development & deployment | `development.md`, `deployment.md` |
+| Routing, handlers, middleware, requests, responses, cookies | `routing.md`, `handlers.md`, `middleware.md`, `requests.md`, `responses.md`, `urls.md`, `cookies.md` |
 | Validation & errors | `validation.md`, `errors.md` |
-| Models, relationships, factories, queries, migrations | `models.md`, `model-relationships.md`, `factories.md`, `queries.md`, `migrations.md`, `pagination.md` |
-| Auth, authorization, verification, passwords | `authentication.md`, `authorization.md`, `verification.md`, `passwords.md` |
-| Queues, events, mail, notifications, scheduling, workflows | `queues.md`, `events.md`, `mail.md`, `notifications.md`, `scheduling.md`, `workflows.md` |
-| Cache, session, storage, HTTP client, rate limiting | `cache.md`, `session.md`, `filesystem.md`, `http-client.md`, `rate-limiting.md` |
-| Inertia, views, head metadata | `inertia.md`, `views.md`, `head.md` |
-| Time, strings, console commands | `time.md`, `strings.md`, `console.md` |
+| Database, models, relationships, factories, queries, migrations, seeding, search | `database.md`, `models.md`, `model-relationships.md`, `factories.md`, `queries.md`, `migrations.md`, `schema.md`, `seeding.md`, `pagination.md`, `search.md` |
+| Auth, authorization, verification, passwords, social login | `authentication.md`, `authorization.md`, `verification.md`, `passwords.md`, `social-login.md` |
+| CSRF, encryption, hashing | `csrf.md`, `encryption.md`, `hashing.md` |
+| Queues, events, mail, notifications, scheduling, workflows, concurrent tasks | `queues.md`, `events.md`, `mail.md`, `notifications.md`, `slack.md`, `sms.md`, `scheduling.md`, `workflows.md`, `tasks.md` |
+| Broadcasting & WebSockets | `broadcasting.md`, `websockets.md` |
+| Cache, session, Redis, storage, HTTP client, rate limiting | `cache.md`, `session.md`, `redis.md`, `filesystem.md`, `http-client.md`, `rate-limiting.md` |
+| Feature flags | `feature-flags.md` |
+| Inertia, views, templates, head metadata | `inertia.md`, `views.md`, `templates.md`, `head.md` |
+| Time, strings, processes, lottery, console commands | `time.md`, `strings.md`, `processes.md`, `lottery.md`, `console.md` |
+| Logging & tracing | `logging.md`, `tracing.md` |
+| Installing and writing packages | `packages.md` |
 | Testing | `testing.md` |
 
 ## 2. Code Philosophy & File Organization
@@ -141,14 +147,14 @@ pub async fn store(
 When a multi-step domain operation is reused across handlers, jobs, or commands—or would make a handler noisy—extract a plain async function under `src/actions/` (or a domain submodule like `src/actions/billing/`). Write a direct function rather than wrapping it in an empty struct, and drop the repeated noun when grouping by domain so call sites read cleanly (e.g., `actions::posts::publish(post)` rather than `actions::posts::publish_post(post)`):
 
 ```rust
-// src/actions/publish_post.rs
+// src/actions/posts.rs
 use laravel::model::update;
 use laravel::prelude::*;
 
 use crate::events::PostPublished;
 use crate::models::Post;
 
-pub async fn publish_post(mut post: Post) -> laravel::Result<Post> {
+pub async fn publish(mut post: Post) -> laravel::Result<Post> {
     update!(post { published_at: laravel::now() }).await?;
 
     PostPublished { post_id: post.id }.dispatch().await?;
@@ -161,7 +167,7 @@ Then call it cleanly from a handler, job, or command:
 
 ```rust
 pub async fn store(post: Post) -> laravel::Result<Redirect> {
-    let post = actions::publish_post(post).await?;
+    let post = actions::posts::publish(post).await?;
 
     Ok(redirect!(posts::show, &post))
 }
@@ -182,3 +188,4 @@ Keep scheduled task callbacks thin: point the scheduler at a job or a plain asyn
 - Optional framework capabilities (`database-postgres`, `database-sqlite`, `database-mysql`, `redis`, `sqs`, `s3`, `ses`, `opentelemetry`) are Cargo features on `laravel-rust` in `Cargo.toml`. Check `Cargo.toml` before using an optional driver.
 - Keep `[lib] name = "app"` in `Cargo.toml`; tests import application types from `app::*`.
 - Register routes, middleware, auth guards, migrations, scheduled tasks, and providers in `src/app.rs`.
+- Install a Laravel package in two steps: add the crate with `cargo add <crate>` (with any `--features` its README documents), then register its service provider in `src/app.rs` via `with_providers`—adding the crate alone wires nothing in. General-purpose crates (such as `reqwest` or `chrono`) need only the Cargo dependency. See `packages.md#installing-a-package`.
