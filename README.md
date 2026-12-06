@@ -21,6 +21,34 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
+## Local Development
+
+### Prerequisites
+
+- **Rust** (`1.99+`) and `cargo`
+- **Node.js** (`22.18+` or `24.11+`, with `npm` 10+)
+- **PostgreSQL** (default in `.env.example`), or **SQLite** if you enable the `database-sqlite` feature on `laravel-rust` in `Cargo.toml`
+
+### Getting Started
+
+```sh
+cp .env.example .env
+npm install
+cargo run -- key:generate
+cargo run -- migrate
+npm run dev
+```
+
+`npm run dev` starts the Rust web server (`http://localhost:8000`), the queue worker, and the Vite dev server concurrently.
+
+### Verification
+
+```sh
+cargo test
+npm run types:check
+npm run check
+```
+
 ## Code of Conduct
 
 In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
