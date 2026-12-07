@@ -1,6 +1,4 @@
 include = [{ path = "config.local.toml", optional = true }]
 
 [build]
-# One build directory per checkout: Cargo keys an application's own crate by its path inside the
-# workspace, so checkouts that share a build directory are handed each other's binaries.
 build-dir = "{cargo-cache-home}/build/laravel-rust/{workspace-path-hash}"
