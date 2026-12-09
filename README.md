@@ -15,6 +15,15 @@ Laravel for Rust is a full-stack web framework built for ambitious applications.
 - [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
 - [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
 
+## Requirements
+
+- Rust 1.99 or newer.
+- Node.js 22.18, 24.11, or 26 and newer.
+- PostgreSQL, the default database.
+
+The [installation guide](https://laravel.com/rust/docs/installation) shows how
+to install these tools and create a new application.
+
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
 ## Learning Laravel
