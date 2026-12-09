@@ -141,14 +141,14 @@ pub async fn store(
 When a multi-step domain operation is reused across handlers, jobs, or commands—or would make a handler noisy—extract a plain async function under `src/actions/` (or a domain submodule like `src/actions/billing/`). Write a direct function rather than wrapping it in an empty struct, and drop the repeated noun when grouping by domain so call sites read cleanly (e.g., `actions::posts::publish(post)` rather than `actions::posts::publish_post(post)`):
 
 ```rust
-// src/actions/publish_post.rs
+// src/actions/posts.rs
 use laravel::model::update;
 use laravel::prelude::*;
 
 use crate::events::PostPublished;
 use crate::models::Post;
 
-pub async fn publish_post(mut post: Post) -> laravel::Result<Post> {
+pub async fn publish(mut post: Post) -> laravel::Result<Post> {
     update!(post { published_at: laravel::now() }).await?;
 
     PostPublished { post_id: post.id }.dispatch().await?;
@@ -161,7 +161,7 @@ Then call it cleanly from a handler, job, or command:
 
 ```rust
 pub async fn store(post: Post) -> laravel::Result<Redirect> {
-    let post = actions::publish_post(post).await?;
+    let post = actions::posts::publish(post).await?;
 
     Ok(redirect!(posts::show, &post))
 }
