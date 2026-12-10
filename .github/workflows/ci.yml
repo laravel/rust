@@ -75,5 +75,5 @@ jobs:
             - name: Lint and format
               run: npm run check
 
-            - name: Build assets
-              run: npm run build
+            - name: Build assets and SSR server
+              run: npm run build:ssr
