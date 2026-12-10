@@ -113,7 +113,7 @@ use laravel::mail;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn processing_a_post_marks_it_ready(app: Application) -> laravel::Result<()> {
+async fn processing_a_post_publishes_it(app: Application) -> laravel::Result<()> {
     let post = Post::factory().create().await?;
     let mail = mail::fake();
 
@@ -122,7 +122,7 @@ async fn processing_a_post_marks_it_ready(app: Application) -> laravel::Result<(
         .assert_succeeded();
 
     let post = Post::find_or_fail(post.id).await?;
-    assert!(post.processed_at.is_some());
+    assert!(post.published_at.is_some());
     mail.assert_nothing_sent();
 
     Ok(())
