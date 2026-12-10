@@ -143,7 +143,6 @@ When a multi-step domain operation is reused across handlers, jobs, or commandsâ
 ```rust
 // src/actions/posts.rs
 use laravel::model::update;
-use laravel::prelude::*;
 
 use crate::events::PostPublished;
 use crate::models::Post;
