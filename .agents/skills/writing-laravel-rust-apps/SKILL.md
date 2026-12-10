@@ -163,7 +163,7 @@ Then call it cleanly from a handler, job, or command:
 pub async fn store(post: Post) -> laravel::Result<Redirect> {
     let post = actions::posts::publish(post).await?;
 
-    Ok(redirect!(posts::show, &post))
+    Ok(redirect!(show, &post))
 }
 ```
 
