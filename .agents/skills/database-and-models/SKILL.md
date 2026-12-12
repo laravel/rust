@@ -44,13 +44,6 @@ pub struct Post {
 }
 ```
 
-## Query shortcuts when available in the installed guides
-
-- Use `.filter(Post::title.contains_if_some(&filters.search))` for optional search and `.filter(Post::votes.eq_if_some(filters.votes))` for exact matches. `None` skips the filter; `Some(0)` still filters. Use `db::any_present` to OR optional conditions and skip the group when all are absent.
-- `with_where(User::posts, Post::published_at.is_not_null())` loads published posts for every user. Use `with_required_where` to also exclude users without a match, `has_where` to filter without loading, or `with_count_where` to count matches. For records you already fetched, use `load_where`.
-- `post.tags().attach_missing([2, 3]).await?` keeps existing links. Use `sync` to replace the set. Supplying join values to `attach_missing` also updates existing links.
-- Pass `T` or `&T` directly for `Json<T>` columns in `create!`, `update!`, and fill structs. Supply a lookup condition for `first_or_create` and `update_or_create`.
-
 ## Migrations & Schema
 
 - Generate migrations with `laravel make:migration create_posts_table` (or `cargo run -- make:migration ...`). Migrations are Rust files in `database/migrations/` that `laravel::db::migrations!` in `src/app.rs` compiles into the binary; `build.rs` makes Cargo rebuild when a migration is added or removed.

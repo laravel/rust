@@ -30,6 +30,7 @@ Put reusable components in `resources/js/components/`, layouts in `resources/js/
 ## React, Inertia v3 & Tailwind v4 Conventions
 
 - Type every page component's props explicitly to match the Rust `props! { ... }` payload.
+- Type a relationship as optional when the page can receive it unloaded. For example, `comments?: Comment[]` distinguishes an omitted relationship from an empty list of loaded comments.
 - Always use Inertia's `<Link>` component (not `<a>` tags) for internal links so navigation stays client-side.
 - Prefer Inertia's `<Form>` component from `@inertiajs/react` for form submissions (it handles CSRF, validation errors, `processing`, and resets cleanly). Use `useForm` only when you need programmatic control, and never submit raw `<form>` elements without Inertia.
 - Always handle the initial `undefined` state with a loading or skeleton state when rendering deferred props.
