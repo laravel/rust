@@ -94,7 +94,7 @@ This keeps every handler module small, predictable, and easy to navigate.
 A handler should read like a short summary of the HTTP exchange:
 
 1. Receive typed inputs via handler arguments: route model binding (`post: Post`), validated body input (`Valid(input): Valid<NewPost>` with `#[laravel::input]`; body only, or `request.parse()`), query parameters (`Query(filters): Query<PostFilters>` with `#[laravel::query]`; query string only, or `request.query()`), authenticated user (`Authenticated(user): Authenticated<User>`), or container services (`billing: Inject<Billing>`).
-2. Authorize via policies/gates or `#[validate(...)]` rules on the input struct.
+2. Authorize via a policy or gate. For a form, `#[validate(authorize(PostPolicy::update, route("post")))]` checks the bound record before validation.
 3. Perform the action—a model operation (`create!`, `update!`, `delete`), a focused domain function/service, or dispatching a job/event/mail.
 4. Return the response—`inertia::render(...)`, `redirect!(...)`, or JSON.
 
@@ -175,7 +175,7 @@ Keep scheduled task callbacks thin: point the scheduler at a job or a plain asyn
 
 - Eager load relationships when displaying lists, use relationship counts (`with_count`) instead of loading full relations just to count them, chunk large datasets, and always pair pagination with a deterministic `ORDER BY` (including a unique tie-breaker like `id` when needed).
 - Authentication is not authorization, and validation is not authorization—explicitly authorize protected actions via policies or gates (prefer `404` over `403` when cross-tenant isolation shouldn't reveal whether a record exists). Never interpolate untrusted input into raw SQL (always bind parameters and allow-list user-chosen sort columns), and read environment variables through `src/config/` rather than scattering env reads in handlers.
-- Put `Valid<T>` as the handler's last argument because it consumes the request body (use `ValidRequest<T>` when you also need `Request`), and declare `#[validate(anyone)]`, `#[validate(authenticated)]`, or an `authorize` hook on every request-validated `#[laravel::input]` struct.
+- Put `Valid<T>` last because it consumes the request body. Use `ValidRequest<T>` when you also need `Request`. Outside handler arguments, use `let post: Post = request.bound().await?;` when the installed `routing.md` supports inference. Use `request.model("post").await?` on v0.3.0 or name a nonstandard parameter explicitly.
 - Prefer `use laravel::prelude::*;` in handlers and routes; check `<docs>/prelude.md` for what's included.
 - Always read the current time via `laravel::now()` (not `SystemTime::now()` or `ZonedDateTime::now()`) so tests can control time with `app.travel(...)`.
 - Pass readable duration helpers like `5.minutes()`, `30.seconds()`, `24.hours()`.

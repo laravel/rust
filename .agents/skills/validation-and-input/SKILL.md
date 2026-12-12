@@ -12,7 +12,9 @@ Consult `<docs>/validation.md` and `<docs>/requests.md` (locate via `node .agent
 - Never use Axum's `Form<T>`, `Json<T>`, or `Query<T>` extractors—they skip Laravel's error handling and respond with plain text. Always use Laravel's `Valid<T>` (`#[laravel::input]`) for bodies and `Query<T>` (`#[laravel::query]`) for query strings.
 - Body input and query strings are strictly separated. `Valid<T>` and `request.parse()` read only the request body; `Query<T>` and `request.query()` read only the query string.
 - `Valid<T>` consumes the request body and must be the handler's last argument. If your handler needs both validated input and `Request`, take `ValidRequest<T>` as the last argument instead of both.
-- Every `#[laravel::input]` struct validated from a request must declare who may submit it via `#[validate(anyone)]`, `#[validate(authenticated)]`, or a `ValidatesRequest::authorize` hook—omitting it fails to compile.
+- Declare who may submit each request input. Use `#[validate(anyone)]` for public forms, `#[validate(authenticated)]` for any signed-in user, or `#[validate(authorize(PostPolicy::update, route("post")))]` for a policy. Write `ValidatesRequest::authorize` for custom checks.
+- When the installed `validation.md` supports inference, use `#[validate(authorize(PostPolicy::update, route))]` and `#[validate(unique(Post::title, ignore = route))]` for `{post}`. Use `route("other")` for a different parameter. Never take the ignored ID from submitted input.
+- For rules that depend on the request, use `#[validate(authenticated, rules = Self::rules)]` when supported. The rules method runs after authorization and can also pair with `anyone` or `authorize(...)`.
 - Use parenthesized rule arguments in `#[validate(...)]` (e.g., `max_length(255)`, `min_value(1)`, `unique(Post::title)`, `exists(Post::id)`). You do not need type rules like `string` or `integer` because the Rust field types enforce them.
 - Attach `fills = Model` (`#[laravel::input(fills = Post)]`) when the form writes to a model so `create!(Post { ..form })` only fills declared fields and ignores any extra submitted fields.
 - Use `Option<T>` for nullable fields (empty text inputs are trimmed and converted to `null` by default middleware). Use `Sometimes<T>` for `PATCH` or partial-update forms where a missing field means "keep current value", and `Sometimes<Option<T>>` when a submitted `null` means "clear it".
@@ -38,6 +40,7 @@ pub struct StorePost {
 #[laravel::query]
 pub struct PostFilters {
     pub search: Option<String>,
+    pub votes: Option<i64>,
     #[default = 1]
     #[validate(min_value(1))]
     pub page: u32,

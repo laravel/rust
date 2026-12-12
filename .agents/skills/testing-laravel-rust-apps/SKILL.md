@@ -66,6 +66,8 @@ async fn users_can_create_a_post(app: Application) -> laravel::Result<()> {
 
 ### Request Helpers
 
+- When the installed `mail.md` supports recipient assertions, replace the predicate above with `mail.assert_queued_to::<PostPublished>(&user.email);`. Use `assert_sent_to` for immediate delivery and predicates for other message properties.
+- For HTML text, use `assert_see_text`, `assert_dont_see_text`, or `assert_see_text_in_order` when available. These ignore tags, decode entities, and collapse whitespace. Use HTML assertions for markup.
 - Route URLs: `route!(posts::show, &post)?` and `.assert_redirect_to(route!(posts::index)?)` (available via `laravel::testing::prelude::*`, avoiding hardcoded path strings).
 - Web / Inertia forms: `.form([("key", "value")])` (validation failures redirect back with session errors).
 - JSON APIs: `.json(json!({ ... }))` (sets `Accept: application/json`).

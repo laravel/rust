@@ -22,6 +22,8 @@ Consult the installed framework docs (locate via `node .agents/skills/writing-la
 - In workflows, keep `handle` deterministic across replays: wrap every side effect or non-deterministic read inside `run.step("name", ...)` and suspend with `run.sleep(...)` or waits—never block a worker thread with `tokio::time::sleep`.
 - Keep scheduled callbacks in `src/console/mod.rs` thin: dispatch a job or call an action function so the underlying logic can be tested directly without running `schedule:run`.
 - Remember that tests route all jobs to the `sync` connection by default unless faked with `let queue = queue::fake();`.
+- When available, inspect listener order with `laravel event:list`. `JobProcessed` fires after every attempt. Check `event.outcome` for success and `event.error` for the cause of a retry, failure, or rate-limited release.
+- For workflow recovery, use `workflow::runs().status(Status::Failed).await?` for summaries and `workflow::find` for step details when available. `workflow::retry(run_id).await?` reuses completed steps. Handle `false` instead of starting a duplicate run.
 
 ```rust
 // src/jobs/process_podcast.rs
