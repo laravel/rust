@@ -89,6 +89,7 @@ Always bind the fake handle to a named variable—never `let _ = mail::fake();`,
 | Subsystem | Fake |
 | --- | --- |
 | Queues | `let queue = queue::fake();` |
+| Workflows | `let workflows = workflow::fake();` (records starts without running them) |
 | Mail | `let mail = mail::fake();` |
 | Notifications | `let notifications = notification::fake();` |
 | Events | `let events = event::fake();` |
@@ -97,6 +98,7 @@ Always bind the fake handle to a named variable—never `let _ = mail::fake();`,
 | Broadcasting | `let broadcast = broadcast::fake();` |
 | Feature flags | `feature::fake(features::new_api, true);` (pins the flag, no handle) |
 | Processes | `let process = process::fake();` |
+| Social login | `let social = social::fake().with(Provider::GOOGLE, social::User::fake("google-123"));` |
 
 Prefer faking notifications as a whole (`notification::fake()`) rather than faking individual delivery channels like SMS or Slack separately. For custom application services bound in the container, use `app.swap(MyService::fake())` or `app.swap_as(...)` before sending requests.
 
