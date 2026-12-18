@@ -110,6 +110,7 @@ use serde_json::json;
 async fn support_agent_looks_up_the_users_order(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let order = Order::factory().for_(Order::user, &user).create().await?;
+
     let fake = SupportAgent::fake()
         .script([
             Reply::call("lookup_order", json!({ "order_id": order.id })),
