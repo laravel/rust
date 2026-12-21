@@ -189,7 +189,6 @@ Keep scheduled task callbacks thin: point the scheduler at a job or a plain asyn
 - Outside handler arguments, `let post: Post = request.bound().await?;` reads `{post}`. Name the parameter only when it differs, as in `let post: Post = request.model("other").await?;` for `{other}`.
 - Prefer `use laravel::prelude::*;` in handlers and routes; check `<docs>/prelude.md` for what's included.
 - Always read the current time via `laravel::now()` (not `SystemTime::now()` or `ZonedDateTime::now()`) so tests can control time with `app.travel(...)`.
-- If the application has a `lang/` directory, translate the text users see with `lang::get!` and `lang::choice!`, or `__` and `trans_choice` in templates, and add each new English string to every language file. React pages can't call these helpers, so pass translated text as props. Translate mail and notification text where the message is built, not in the handler that sends it, so each recipient reads their own language.
 - Pass readable duration helpers like `5.minutes()`, `30.seconds()`, `24.hours()`.
 - Optional framework capabilities (`database-postgres`, `database-sqlite`, `database-mysql`, `redis`, `sqs`, `s3`, `ses`, `reverb`, `search`, `ai`, `opentelemetry`) are Cargo features on `laravel-rust` in `Cargo.toml`. Check `Cargo.toml` before using an optional driver.
 - Keep `[lib] name = "app"` in `Cargo.toml`; tests import application types from `app::*`.
