@@ -28,8 +28,14 @@ try {
 }
 
 const meta = JSON.parse(raw);
-const workspaceMembers = new Set(meta.workspace_members ?? []);
-const pkg = meta.packages.find((entry) => entry.name === 'laravel-rust' && !workspaceMembers.has(entry.id));
+const roots = meta.resolve.root ? [meta.resolve.root] : meta.workspace_default_members;
+const nodes = new Map(meta.resolve.nodes.map((node) => [node.id, node]));
+const packages = new Map(meta.packages.map((entry) => [entry.id, entry]));
+
+const pkg = roots
+    .flatMap((id) => nodes.get(id).deps)
+    .map((dep) => packages.get(dep.pkg))
+    .find((entry) => entry.name === 'laravel-rust');
 
 if (!pkg) {
     console.error('laravel-rust package not found in cargo metadata');
